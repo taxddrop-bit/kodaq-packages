@@ -1,0 +1,7 @@
+{
+  "zlib":{"repo":"madler/zlib","pattern":"v[0-9]+[.][0-9]+([.][0-9]+)*","lib":"z","files":["adler32.c","compress.c","crc32.c","deflate.c","gzclose.c","gzlib.c","gzread.c","gzwrite.c","infback.c","inffast.c","inflate.c","inftrees.c","trees.c","uncompr.c","zutil.c"],"headers":["zlib.h","zconf.h"],"flags":["-DHAVE_UNISTD_H"],"license":"LICENSE"},
+  "libpng":{"repo":"pnggroup/libpng","pattern":"v1[.]6[.][0-9]+","lib":"png","files":["png*.c","arm/*.c"],"exclude":["pngtest.c"],"headers":["png.h","pngconf.h","pnglibconf.h"],"prepare":{"scripts/pnglibconf.h.prebuilt":"pnglibconf.h"},"deps":["zlib"],"license":"LICENSE"},
+  "lz4":{"repo":"lz4/lz4","pattern":"v[0-9]+[.][0-9]+[.][0-9]+","lib":"lz4","files":["lib/lz4.c","lib/lz4hc.c","lib/lz4frame.c","lib/xxhash.c"],"headers":["lib/lz4*.h"],"license":"lib/LICENSE"},
+  "zstd":{"repo":"facebook/zstd","pattern":"v[0-9]+[.][0-9]+[.][0-9]+","lib":"zstd","files":["lib/common/*.c","lib/compress/*.c","lib/decompress/*.c","lib/dictBuilder/*.c"],"headers":["lib/zstd*.h","lib/zdict.h"],"flags":["-Ilib","-Ilib/common","-DZSTD_DISABLE_ASM"],"license":"LICENSE"},
+  "lua":{"repo":"lua/lua","pattern":"v5[.]4[.][0-9]+","lib":"lua","files":["*.c"],"exclude":["lua.c","luac.c","onelua.c","ltests.c"],"headers":["lua.h","luaconf.h","lualib.h","lauxlib.h"],"flags":["-DLUA_USE_POSIX"],"license":"lua.h"}
+}
