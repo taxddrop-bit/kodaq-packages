@@ -32,3 +32,15 @@ python3 scripts/build.py
 O job de compilação tem leitura do repositório. Outro job recebe os artefatos, assina o índice com RSA e SHA-256 e publica no GitHub Releases. Cada entrada contém o commit de origem, a versão, as dependências e o SHA-256 do ZIP. Alterações upstream são compiladas automaticamente por tag. A assinatura atesta a origem do catálogo, sem auditoria de cada nova versão upstream. O aplicativo só instala atualizações solicitadas no terminal.
 
 Os pacotes são distribuídos com as respectivas licenças em share/licenses. Não publique arquivos de chave privada neste repositório.
+
+## Executar código pelo terminal do editor
+
+O arquivo de exemplo é opcional. Escolha uma pasta local vazia e confira o conteúdo antes de executar.
+
+~~~sh
+kodaq-get https://raw.githubusercontent.com/taxddrop-bit/kodaq-packages/main/examples/ola.lua ola.lua
+cat ola.lua
+lua ola.lua Kodaq
+~~~
+
+O comando de download exige HTTPS e recusa sobrescrever um arquivo existente. O cliente de pacotes valida o índice assinado. Downloads manuais de outras URLs não têm essa assinatura.
