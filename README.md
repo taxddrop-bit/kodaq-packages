@@ -19,7 +19,7 @@ A instalação de libpng inclui zlib. Outras receitas disponíveis são LZ4 e Zs
 - recipes/arm64.json especifica origem, padrão de versão, arquivos, licenças e dependências em ordem de construção.
 - scripts/versions.py resolve tags estáveis para commits e calcula uma impressão digital. A compilação é pulada se a última publicação já contém essa impressão.
 - scripts/build.py baixa os fontes por commit, compila para AArch64 e monta os ZIPs e index.json. scripts/smoke.c confere a ligação conjunta de todas as bibliotecas.
-- templates/libraries.yml contém a definição do GitHub Actions para .github/workflows/libraries.yml. O agendamento diário é às 06h UTC, com execução manual adicional. A execução requer o segredo KODAQ_INDEX_RSA. A chave pública correspondente está em catalog.der no formato SPKI.
+- .github/workflows/libraries.yml contém a definição do GitHub Actions. O agendamento diário é às 06h UTC, com execução manual adicional. A execução requer o segredo KODAQ_INDEX_RSA. A chave pública correspondente está em catalog.der no formato SPKI.
 - O build usa o NDK no runner Ubuntu com API 26. A execução local no Termux ARM64 usa clang e llvm-ar. Com Python 3, GitHub CLI autenticado e curl, execute os comandos abaixo.
 
 ~~~sh

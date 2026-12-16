@@ -19,7 +19,7 @@ for name,r in recipes.items():
     if name not in plan:raise RuntimeError('Sem tag estável para '+name)
 print(plan,flush=True)
 digest=hashlib.sha256(json.dumps(plan,sort_keys=True).encode())
-for f in ['recipes/arm64.json','scripts/build.py','scripts/versions.py','catalog.der','templates/libraries.yml']:
+for f in ['recipes/arm64.json','scripts/build.py','scripts/versions.py','catalog.der','.github/workflows/libraries.yml']:
     digest.update(Path(f).read_bytes())
 fingerprint=digest.hexdigest()
 Path('work').mkdir(exist_ok=True)
