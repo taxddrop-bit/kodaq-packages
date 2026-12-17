@@ -50,7 +50,7 @@ jobs:
           fi
 
       - name: Upload bootstrap artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: bootstrap-aarch64
           path: |
@@ -58,7 +58,7 @@ jobs:
             bootstrap-aarch64.zip.sha256
 
       - name: Upload built debs
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: kodaq-debs
           path: output/*.deb
