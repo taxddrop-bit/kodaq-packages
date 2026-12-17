@@ -1,0 +1,80 @@
+name: Bootstrap ARM64
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "kpm/**"
+      - "catalog.der"
+      - ".github/workflows/bootstrap.yml"
+
+permissions: {}
+
+jobs:
+  build:
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android
+
+      - name: Testar e compilar kpm (pkg) para ARM64
+        run: |
+          set -euo pipefail
+          cargo test --manifest-path kpm/Cargo.toml --locked
+          NDK="${ANDROID_NDK_LATEST_HOME:-${ANDROID_NDK_HOME:-}}"
+          TOOLS="$NDK/toolchains/llvm/prebuilt/linux-x86_64/bin"
+          export CC_aarch64_linux_android="$TOOLS/aarch64-linux-android26-clang"
+          export AR_aarch64_linux_android="$TOOLS/llvm-ar"
+          export CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER="$TOOLS/aarch64-linux-android26-clang"
+          cargo build --manifest-path kpm/Cargo.toml --release --locked --target aarch64-linux-android
+          file kpm/target/aarch64-linux-android/release/kpm | grep -q "ARM aarch64"
+
+      - name: Empacotar bootstrap-aarch64.zip
+        run: |
+          set -euo pipefail
+          mkdir -p out stage/bin
+          cp kpm/target/aarch64-linux-android/release/kpm stage/bin/pkg
+          chmod 0755 stage/bin/pkg
+          printf 'pkg←./bin/apt\npkg←./bin/kodaq\n' > stage/SYMLINKS.txt
+          (cd stage && zip -r9 ../out/bootstrap-aarch64.zip bin/pkg SYMLINKS.txt)
+          (cd out && sha256sum bootstrap-aarch64.zip > bootstrap-aarch64.zip.sha256)
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bootstrap
+          path: out/
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: bootstrap
+          path: out
+
+      - name: Publicar release bootstrap-latest
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          TAG="bootstrap-latest"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" out/bootstrap-aarch64.zip out/bootstrap-aarch64.zip.sha256 --clobber
+          else
+            gh release create "$TAG" out/bootstrap-aarch64.zip out/bootstrap-aarch64.zip.sha256 \
+              --title "Kodaq Bootstrap ARM64" \
+              --notes "Bootstrap mínimo com o gerenciador pkg (ARM64) compilado com NDK."
+          fi
