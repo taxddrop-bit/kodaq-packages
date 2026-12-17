@@ -1,0 +1,11 @@
+--- a/src/output/Registry.cxx
++++ b/src/output/Registry.cxx
+@@ -37,7 +37,7 @@ constinit const AudioOutputPlugin *const audio_output_plugins[] = {
+ 	&shout_output_plugin,
+ #endif
+ 	&null_output_plugin,
+-#ifdef ANDROID
++#if defined(ANDROID) || defined(TERMUX)
+ 	&sles_output_plugin,
+ #endif
+ #ifdef HAVE_FIFO

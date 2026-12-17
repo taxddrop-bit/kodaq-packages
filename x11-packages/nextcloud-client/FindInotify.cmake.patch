@@ -1,0 +1,17 @@
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -252,7 +252,13 @@ if(BUILD_CLIENT)
+     endif()
+ 
+     if(UNIX AND NOT APPLE)
+-        find_package(Inotify REQUIRED)
++        if(CMAKE_SYSTEM_NAME MATCHES "Android")
++            set(Inotify_FOUND TRUE)
++            set(Inotify_LIBRARIES "")
++            set(Inotify_INCLUDE_DIRS "")
++        else()
++            find_package(Inotify REQUIRED)
++        endif()
+     endif()
+     find_package(OpenSSL 1.1 REQUIRED )
+     find_package(PkgConfig REQUIRED)

@@ -1,0 +1,11 @@
+--- a/releng/env_android.py
++++ b/releng/env_android.py
+@@ -173,7 +173,7 @@ class NdkVersionError(Exception):
+     pass
+ 
+ 
+-NDK_REQUIRED = 29
++NDK_REQUIRED = @TERMUX_NDK_VERSION_NUM@
+ 
+ NDK_BINARIES = [
+     ("c",       "clang"),

@@ -1,0 +1,7 @@
+--- a/src/data/CMakeLists.txt
++++ b/src/data/CMakeLists.txt
+@@ -3,4 +3,3 @@
+ install(PROGRAMS org.kde.drawy.desktop DESTINATION ${KDE_INSTALL_APPDIR})
+ install(FILES org.kde.drawy.metainfo.xml DESTINATION ${KDE_INSTALL_METAINFODIR})
+ install(FILES application-x-drawy.xml DESTINATION ${KDE_INSTALL_MIMEDIR})
+-update_xdg_mimetypes(${KDE_INSTALL_MIMEDIR})

@@ -1,0 +1,11 @@
+--- a/Source/ThirdParty/ANGLE/src/libANGLE/renderer/gl/egl/android/DisplayAndroid.cpp
++++ b/Source/ThirdParty/ANGLE/src/libANGLE/renderer/gl/egl/android/DisplayAndroid.cpp
+@@ -23,7 +23,7 @@ DisplayAndroid::~DisplayAndroid() {}
+ 
+ bool DisplayAndroid::isValidNativeWindow(EGLNativeWindowType window) const
+ {
+-    return ANativeWindow_getFormat(window) >= 0;
++    return ANativeWindow_getFormat((ANativeWindow*) window) >= 0;
+ }
+ 
+ egl::Error DisplayAndroid::validateImageClientBuffer(const gl::Context *context,

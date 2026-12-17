@@ -1,0 +1,11 @@
+--- a/src/lib/gcrypt/meson.build
++++ b/src/lib/gcrypt/meson.build
+@@ -15,7 +15,7 @@ endif
+ # will falsly assume it has found the gcrypt library for the target.
+ #
+ # See: https://github.com/MusicPlayerDaemon/MPD/pull/495
+-gcrypt_dep = c_compiler.find_library('gcrypt', required: get_option('qobuz'))
++gcrypt_dep = c_compiler.find_library('gcrypt_disabled', required: get_option('qobuz'))
+ if gcrypt_dep.found()
+   gcrypt_dep = dependency('libgcrypt')
+ endif

@@ -1,0 +1,9 @@
+TERMUX_PKG_HOMEPAGE=https://xorg.freedesktop.org/
+TERMUX_PKG_DESCRIPTION="X11 PCI access library"
+TERMUX_PKG_LICENSE="MIT, ISC"
+TERMUX_PKG_MAINTAINER="@termux"
+TERMUX_PKG_VERSION="0.19.1"
+TERMUX_PKG_SRCURL="https://xorg.freedesktop.org/releases/individual/lib/libpciaccess-${TERMUX_PKG_VERSION}.tar.xz"
+TERMUX_PKG_SHA256=4fe577ca49bc019a6a7d2250ce17c1b9be50d8e3035959dd51f8c2cf900ebe49
+TERMUX_PKG_DEPENDS="zlib"
+TERMUX_PKG_AUTO_UPDATE=true

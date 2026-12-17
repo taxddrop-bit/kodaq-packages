@@ -1,0 +1,9 @@
+TERMUX_PKG_HOMEPAGE=https://savannah.gnu.org/projects/which/
+TERMUX_PKG_DESCRIPTION="Shows the full path of (shell) commands"
+TERMUX_PKG_LICENSE="GPL-2.0-or-later"
+TERMUX_PKG_MAINTAINER="@termux"
+TERMUX_PKG_VERSION="2.26"
+TERMUX_PKG_SRCURL="https://mirrors.kernel.org/gnu/which/which-${TERMUX_PKG_VERSION}.tar.gz"
+TERMUX_PKG_SHA256=758dc7d6fb44b9a2812a2884cacc6d19227dd3258d165357381a752cfa94f4b2
+TERMUX_PKG_CONFLICTS="debianutils (<< 5.7-1)"
+TERMUX_PKG_AUTO_UPDATE=true

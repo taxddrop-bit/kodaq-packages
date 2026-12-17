@@ -1,0 +1,19 @@
+--- a/src/gldit/CMakeLists.txt
++++ b/src/gldit/CMakeLists.txt
+@@ -110,6 +110,7 @@ set_target_properties ("gldi" PROPERTIES
+ 
+ # Link the result to the libraries.
+ target_link_libraries("gldi"
++	"m"
+ 	${PACKAGE_LIBRARIES}
+ 	${GTK_LIBRARIES}
+ 	${EGL_LIBRARIES}
+@@ -127,8 +128,6 @@ target_link_libraries("gldi"
+ configure_file (${CMAKE_CURRENT_SOURCE_DIR}/gldi.pc.in ${CMAKE_CURRENT_BINARY_DIR}/gldi.pc)
+ install (FILES  ${CMAKE_CURRENT_BINARY_DIR}/gldi.pc DESTINATION ${install-pc-path})
+ install (FILES  ${CMAKE_CURRENT_BINARY_DIR}/libgldi.so DESTINATION ${libdir})
+-install (FILES  ${CMAKE_CURRENT_BINARY_DIR}/libgldi.so.${VERSION} DESTINATION ${libdir})
+-install (FILES  ${CMAKE_CURRENT_BINARY_DIR}/libgldi.so.${SOVERSION} DESTINATION ${libdir})
+ 
+ ########### install files ###############
+ 

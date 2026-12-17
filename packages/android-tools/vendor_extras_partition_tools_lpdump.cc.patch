@@ -1,0 +1,10 @@
+--- a/vendor/extras/partition_tools/lpdump.cc
++++ b/vendor/extras/partition_tools/lpdump.cc
+@@ -34,6 +34,7 @@
+ #include <android-base/properties.h>
+ #include <android-base/strings.h>
+ #include <google/protobuf/util/json_util.h>
++#undef __ANDROID__
+ #ifdef __ANDROID__
+ #include <cutils/android_get_control_file.h>
+ #include <fs_mgr.h>

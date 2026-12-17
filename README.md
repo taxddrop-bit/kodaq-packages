@@ -1,46 +1,54 @@
-# Kodaq Packages
+# Termux packages
 
-Bibliotecas estáticas ARM64 para o editor Android Kodaq. Os pacotes incluem cabeçalhos, arquivos .a e licenças. O formato é próprio do Kodaq. O prefixo vem de filesDir do aplicativo dev.kodaq.
+![GitHub repo size](https://img.shields.io/github/repo-size/termux/termux-packages)
+[![Packages last build status](https://github.com/termux/termux-packages/actions/workflows/packages.yml/badge.svg?branch=master)](https://github.com/termux/termux-packages/actions)
+[![Docker image status](https://github.com/termux/termux-packages/workflows/Docker%20image/badge.svg)](https://hub.docker.com/r/termux/package-builder)
+[![Repology metadata](https://github.com/termux/repology-metadata/workflows/Repology%20metadata/badge.svg)](https://repology.org/repository/termux)
 
-## Uso no terminal Kodaq
+[![Join the Termux Discord server](https://img.shields.io/discord/641256914684084234.svg?label=&logo=discord&logoColor=ffffff&color=5865F2)](https://discord.gg/HXpF69X)
+[![Join the Termux space on Matrix](https://img.shields.io/badge/Matrix-%E2%80%8B?style=plastic&logo=matrix&logoColor=white&color=green)](https://matrix.to/#/#Termux:matrix.org)
+[![Join the Termux server on Telegram](https://img.shields.io/badge/Telegram-%E2%80%8B?style=plastic&logo=telegram&logoColor=white&color=blue)](https://t.me/termux24x7)
+[![Official subreddit](https://img.shields.io/badge/Reddit-%E2%80%8B?style=plastic&logo=reddit&logoColor=white&color=red)](https://www.reddit.com/r/termux/)
 
-~~~sh
-pkg update
-pkg list
-pkg install libpng lua
-pkg installed
-pkg upgrade
-~~~
+[![Repository status](https://repology.org/badge/repository-big/termux.svg)](https://repology.org/repository/termux)
 
-A instalação de libpng inclui zlib. Outras receitas disponíveis são LZ4 e Zstandard. O comando apt no Kodaq é um atalho para esse cliente, sem compatibilidade com repositórios Debian. O cliente não roda scripts de instalação. O interpretador Lua é um executável separado entregue no APK.
+<img src=".github/static/hosted-by-hetzner.png" alt="Hosted by Hetzner" width="128px"></img>
 
-## Arquivos
+This project contains scripts and patches to build packages for the [Termux](https://github.com/termux/termux-app)
+Android application.
 
-- recipes/arm64.json especifica origem, padrão de versão, arquivos, licenças e dependências em ordem de construção.
-- scripts/versions.py resolve tags estáveis para commits e calcula uma impressão digital. A compilação é pulada se a última publicação já contém essa impressão.
-- scripts/build.py baixa os fontes por commit, compila para AArch64 e monta os ZIPs e index.json. scripts/smoke.c confere a ligação conjunta de todas as bibliotecas.
-- .github/workflows/libraries.yml contém a definição do GitHub Actions. O agendamento diário é às 06h UTC, com execução manual adicional. A execução requer o segredo KODAQ_INDEX_RSA. A chave pública correspondente está em catalog.der no formato SPKI.
-- O build usa o NDK no runner Ubuntu com API 26. A execução local no Termux ARM64 usa clang e llvm-ar. Com Python 3, GitHub CLI autenticado e curl, execute os comandos abaixo.
+Quick how-to about Termux package management is available at [Package Management](https://github.com/termux/termux-packages/wiki/Package-Management). It also has info on how to fix **`repository is under maintenance or down`** errors when running `apt` or `pkg` commands.
 
-~~~sh
-python3 scripts/versions.py
-python3 scripts/build.py
-~~~
+## Contributing
 
-## Publicação
+Read [CONTRIBUTING.md](/CONTRIBUTING.md) and [Developer's Wiki](https://github.com/termux/termux-packages/wiki) for more details.
 
-O job de compilação tem leitura do repositório. Outro job recebe os artefatos, assina o índice com RSA e SHA-256 e publica no GitHub Releases. Cada entrada contém o commit de origem, a versão, as dependências e o SHA-256 do ZIP. Alterações upstream são compiladas automaticamente por tag. A assinatura atesta a origem do catálogo, sem auditoria de cada nova versão upstream. O aplicativo só instala atualizações solicitadas no terminal.
+## Community
 
-Os pacotes são distribuídos com as respectivas licenças em share/licenses. Não publique arquivos de chave privada neste repositório.
+The Termux Community docs are available [here](https://github.com/termux/termux-community/blob/site/site/pages/en/index.md).
 
-## Executar código pelo terminal do editor
+**All our community members must follow the rules that are defined [here](https://github.com/termux/termux-community/blob/site/site/pages/en/rules/index.md) and any [Content Not Allowed](https://github.com/termux/termux-community/blob/site/site/pages/en/rules/index.md#8-content-not-allowed) must not be posted.**
+##
 
-O arquivo de exemplo é opcional. Escolha uma pasta local vazia e confira o conteúdo antes de executar.
 
-~~~sh
-kodaq-get https://raw.githubusercontent.com/taxddrop-bit/kodaq-packages/main/examples/ola.lua ola.lua
-cat ola.lua
-lua ola.lua Kodaq
-~~~
 
-O comando de download exige HTTPS e recusa sobrescrever um arquivo existente. O cliente de pacotes valida o índice assinado. Downloads manuais de outras URLs não têm essa assinatura.
+## Sponsors and Funders
+
+[<img alt="GitHub Accelerator" width="25%" src="site/assets/sponsors/github.png" />](https://github.com)  
+*[GitHub Accelerator](https://github.com/accelerator) ([1](https://github.blog/2023-04-12-github-accelerator-our-first-cohort-and-whats-next))*
+
+&nbsp;
+
+[<img alt="GitHub Secure Open Source Fund" width="25%" src="site/assets/sponsors/github.png" />](https://github.com)  
+*[GitHub Secure Open Source Fund](https://resources.github.com/github-secure-open-source-fund) ([1](https://github.blog/open-source/maintainers/securing-the-supply-chain-at-scale-starting-with-71-important-open-source-projects), [2](https://termux.dev/en/posts/general/2025/08/11/termux-selected-for-github-secure-open-source-fund-session-2.html))*
+
+&nbsp;
+
+[<img alt="NLnet NGI Mobifree" width="25%" src="site/assets/sponsors/nlnet-ngi-mobifree.png" />](https://nlnet.nl/mobifree)  
+*[NLnet NGI Mobifree](https://nlnet.nl/mobifree) ([1](https://nlnet.nl/news/2024/20241111-NGI-Mobifree-grants.html), [2](https://termux.dev/en/posts/general/2024/11/11/termux-selected-for-nlnet-ngi-mobifree-grant.html))*
+
+&nbsp;
+
+[<img alt="Cloudflare" width="25%" src="site/assets/sponsors/cloudflare.png" />](https://www.cloudflare.com)  
+*[Cloudflare](https://www.cloudflare.com) ([1](https://packages-cf.termux.dev))*
+

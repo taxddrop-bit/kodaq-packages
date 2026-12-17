@@ -1,0 +1,10 @@
+--- a/src/gui/CMakeLists.txt
++++ b/src/gui/CMakeLists.txt
+@@ -899,7 +899,6 @@ if(NOT BUILD_OWNCLOUD_OSX_BUNDLE AND NOT WIN32)
+ 
+     find_package(SharedMimeInfo)
+     if(SharedMimeInfo_FOUND)
+-        update_xdg_mimetypes( ${CMAKE_INSTALL_DATADIR}/mime/packages )
+     endif()
+ endif()
+ 

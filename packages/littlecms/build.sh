@@ -1,0 +1,11 @@
+TERMUX_PKG_HOMEPAGE=http://www.littlecms.com/
+TERMUX_PKG_DESCRIPTION="Color management library"
+TERMUX_PKG_LICENSE="MIT"
+TERMUX_PKG_MAINTAINER="@termux"
+TERMUX_PKG_VERSION="2.20"
+TERMUX_PKG_SRCURL="https://github.com/mm2/Little-CMS/archive/refs/tags/lcms${TERMUX_PKG_VERSION}.tar.gz"
+TERMUX_PKG_SHA256=49908a4492fe7fc886517d636474bd953ebe698d38ecd3ee5862dfa308dd43ae
+TERMUX_PKG_AUTO_UPDATE=true
+TERMUX_PKG_UPDATE_METHOD=repology
+TERMUX_PKG_BREAKS="littlecms-dev"
+TERMUX_PKG_REPLACES="littlecms-dev"

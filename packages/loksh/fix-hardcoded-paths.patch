@@ -1,0 +1,31 @@
+--- a/io.c
++++ b/io.c
+@@ -170,7 +170,7 @@ kshdebug_init_(void)
+ {
+ 	if (kshdebug_shf)
+ 		shf_close(kshdebug_shf);
+-	kshdebug_shf = shf_open("/tmp/ksh-debug.log",
++	kshdebug_shf = shf_open("@TERMUX_PREFIX@/tmp/ksh-debug.log",
+ 	    O_WRONLY|O_APPEND|O_CREAT, 0600, SHF_WR|SHF_MAPHI);
+ 	if (kshdebug_shf) {
+ 		shf_fprintf(kshdebug_shf, "\nNew shell[pid %d]\n", getpid());
+@@ -442,7 +442,7 @@ maketemp(Area *ap, Temp_type type, struct temp **tlist)
+ 	char *path;
+ 	const char *dir;
+ 
+-	dir = tmpdir ? tmpdir : "/tmp";
++	dir = tmpdir ? tmpdir : "@TERMUX_PREFIX@/tmp";
+ 	/* The 20 + 20 is a paranoid worst case for pid/inc */
+ 	len = strlen(dir) + 3 + 20 + 20 + 1;
+ 	tp = alloc(sizeof(struct temp) + len, ap);
+--- a/sh.h
++++ b/sh.h
+@@ -358,7 +358,7 @@ extern	int	x_cols;	/* tty columns */
+ #define CBRACE	'}'
+ 
+ /* Determine the location of the system (common) profile */
+-#define KSH_SYSTEM_PROFILE "/etc/profile"
++#define KSH_SYSTEM_PROFILE "@TERMUX_PREFIX@/etc/profile"
+ 
+ /* Used by v_evaluate() and setstr() to control action when error occurs */
+ #define KSH_UNWIND_ERROR	0x0	/* unwind the stack (longjmp) */

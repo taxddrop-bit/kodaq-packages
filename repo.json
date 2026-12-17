@@ -1,0 +1,21 @@
+{
+  "pkg_format": "debian",
+  "packages": {
+    "name": "kodaq-main",
+    "distribution": "stable",
+    "component": "main",
+    "url": "https://taxddrop-bit.github.io/kodaq-packages/apt/kodaq-main"
+  },
+  "root-packages": {
+    "name": "kodaq-root",
+    "distribution": "root",
+    "component": "stable",
+    "url": "https://taxddrop-bit.github.io/kodaq-packages/apt/kodaq-root"
+  },
+  "x11-packages": {
+    "name": "kodaq-x11",
+    "distribution": "x11",
+    "component": "main",
+    "url": "https://taxddrop-bit.github.io/kodaq-packages/apt/kodaq-x11"
+  }
+}

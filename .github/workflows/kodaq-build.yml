@@ -1,0 +1,142 @@
+name: Build Kodaq Bootstrap and Packages
+
+on:
+  workflow_dispatch:
+    inputs:
+      packages:
+        description: "Extra packages to build (space-separated)"
+        required: false
+        default: "python lua54"
+  push:
+    branches:
+      - main
+    paths:
+      - "scripts/properties.sh"
+      - "repo.json"
+      - "packages/apt/**"
+      - "packages/termux-keyring/**"
+      - "packages/termux-tools/**"
+      - "packages/python/**"
+      - "packages/lua54/**"
+      - ".github/workflows/kodaq-build.yml"
+
+permissions: {}
+
+jobs:
+  build:
+    permissions:
+      contents: read
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          df -h
+
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build aarch64 bootstrap from source
+        run: |
+          ./scripts/run-docker.sh ./scripts/build-bootstraps.sh --architectures aarch64
+          sha256sum bootstrap-aarch64.zip > bootstrap-aarch64.zip.sha256
+
+      - name: Build extra packages (python, lua54)
+        env:
+          EXTRA_PKGS: ${{ github.event.inputs.packages || 'python lua54' }}
+        run: |
+          if [ -n "$EXTRA_PKGS" ]; then
+            ./scripts/run-docker.sh ./build-package.sh -a aarch64 $EXTRA_PKGS
+          fi
+
+      - name: Upload bootstrap artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: bootstrap-aarch64
+          path: |
+            bootstrap-aarch64.zip
+            bootstrap-aarch64.zip.sha256
+
+      - name: Upload built debs
+        uses: actions/upload-artifact@v4
+        with:
+          name: kodaq-debs
+          path: output/*.deb
+
+  publish:
+    needs: build
+    permissions:
+      contents: write
+      pages: write
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Download artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: dist
+
+      - name: Publish bootstrap to GitHub Releases
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="bootstrap-latest"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" dist/bootstrap-aarch64/bootstrap-aarch64.zip dist/bootstrap-aarch64/bootstrap-aarch64.zip.sha256 --clobber
+          else
+            gh release create "$TAG" dist/bootstrap-aarch64/bootstrap-aarch64.zip dist/bootstrap-aarch64/bootstrap-aarch64.zip.sha256 --title "Kodaq Bootstrap (aarch64)" --notes "Bootstrap ARM64 compilado do código-fonte para dev.kodaq."
+          fi
+
+      - name: Install apt tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y dpkg-dev apt-utils gnupg
+
+      - name: Generate and sign APT repository
+        env:
+          GPG_KEY: ${{ secrets.KODAQ_APT_GPG_KEY }}
+        run: |
+          SITE="$PWD/gh-pages-site"
+          REPO="$SITE/apt/kodaq-main"
+          mkdir -p "$REPO/pool/main" "$REPO/dists/stable/main/binary-aarch64"
+          cp dist/kodaq-debs/*.deb "$REPO/pool/main/"
+
+          (
+            cd "$REPO"
+            dpkg-scanpackages -m pool/main > dists/stable/main/binary-aarch64/Packages
+            gzip -9c dists/stable/main/binary-aarch64/Packages > dists/stable/main/binary-aarch64/Packages.gz
+            xz -9c dists/stable/main/binary-aarch64/Packages > dists/stable/main/binary-aarch64/Packages.xz
+
+            apt-ftparchive \
+              -o APT::FTPArchive::Release::Origin="Kodaq" \
+              -o APT::FTPArchive::Release::Label="Kodaq" \
+              -o APT::FTPArchive::Release::Suite="stable" \
+              -o APT::FTPArchive::Release::Codename="stable" \
+              -o APT::FTPArchive::Release::Architectures="aarch64" \
+              -o APT::FTPArchive::Release::Components="main" \
+              release dists/stable > dists/stable/Release
+          )
+
+          export GNUPGHOME="$RUNNER_TEMP/gnupg"
+          mkdir -p "$GNUPGHOME"
+          chmod 700 "$GNUPGHOME"
+          printf '%s\n' "$GPG_KEY" | gpg --batch --import
+          gpg --batch --yes --armor --detach-sign -o "$REPO/dists/stable/Release.gpg" "$REPO/dists/stable/Release"
+          gpg --batch --yes --clearsign -o "$REPO/dists/stable/InRelease" "$REPO/dists/stable/Release"
+
+          touch "$SITE/.nojekyll"
+          echo "Kodaq APT repository: https://taxddrop-bit.github.io/kodaq-packages/apt/kodaq-main" > "$SITE/index.html"
+
+      - name: Push to gh-pages branch
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cd gh-pages-site
+          git init -b gh-pages
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Publish Kodaq APT repository"
+          git push --force "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" gh-pages

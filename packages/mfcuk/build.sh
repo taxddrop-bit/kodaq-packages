@@ -1,0 +1,16 @@
+TERMUX_PKG_HOMEPAGE=https://github.com/nfc-tools/mfcuk
+TERMUX_PKG_DESCRIPTION="MiFare Classic Universal toolKit (MFCUK)"
+TERMUX_PKG_LICENSE="GPL-2.0"
+TERMUX_PKG_MAINTAINER="@termux"
+TERMUX_PKG_GIT_COMMIT=b333a7925a3be80d9496c88c9fef816777827a83
+TERMUX_PKG_VERSION=2018.07.14
+TERMUX_PKG_REVISION=1
+TERMUX_PKG_SRCURL="git+https://github.com/nfc-tools/mfcuk"
+TERMUX_PKG_SHA256=1ceec471a8cd0cfb50dd19e022f7f019bb2892285c9354403c98d5b0f94ef9af
+TERMUX_PKG_AUTO_UPDATE=false
+TERMUX_PKG_GIT_BRANCH=master
+TERMUX_PKG_DEPENDS="libnfc"
+
+termux_step_pre_configure() {
+	autoreconf -fi
+}

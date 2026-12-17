@@ -1,0 +1,11 @@
+--- a/scan.c
++++ b/scan.c
+@@ -20,7 +20,7 @@
+ #include <sys/ipc.h>
+ #endif
+ #include <sys/shm.h>
+-#include <sys/sem.h>
++#include <linux/sem.h>
+ #include <unistd.h>
+ #include <netdb.h>
+ #include <sys/time.h>

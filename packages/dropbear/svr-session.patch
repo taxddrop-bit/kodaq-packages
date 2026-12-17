@@ -1,0 +1,34 @@
+--- a/src/svr-session.c
++++ b/src/svr-session.c
+@@ -41,6 +41,7 @@
+ #include "runopts.h"
+ #include "crypto_desc.h"
+ #include "fuzz.h"
++#include <android/log.h>
+ 
+ static void svr_remoteclosed(void);
+ static void svr_algos_initialise(void);
+@@ -252,7 +253,14 @@ void svr_dropbear_exit(int exitcode, const char* format, va_list param) {
+ 
+ /* priority is priority as with syslog() */
+ void svr_dropbear_log(int priority, const char* format, va_list param) {
+-
++#if 1
++	int prio = ANDROID_LOG_DEBUG;
++	switch(priority) {
++		case LOG_NOTICE: prio = ANDROID_LOG_VERBOSE; break;
++		case LOG_INFO: prio = ANDROID_LOG_INFO; break;
++	}
++	__android_log_vprint(prio, "dropbear", format, param);
++#else
+ 	char printbuf[1024];
+ 	char datestr[20];
+ 	time_t timesec;
+@@ -285,6 +293,7 @@ void svr_dropbear_log(int priority, const char* format, va_list param) {
+ 		}
+ 		fprintf(stderr, "[%d] %s %s\n", getpid(), datestr, printbuf);
+ 	}
++#endif
+ }
+ 
+ /* called when the remote side closes the connection */

@@ -1,0 +1,26 @@
+--- a/g10/keylist.c
++++ b/g10/keylist.c
+@@ -309,7 +309,7 @@ print_card_key_info (estream_t fp, kbnode_t keyblock)
+   char *serialno;
+   int s2k_char;
+   char pkstrbuf[PUBKEY_STRING_SIZE];
+-  int indent;
++  const int indent = 0;
+ 
+   for (node = keyblock; node; node = node->next)
+     {
+@@ -331,12 +331,11 @@ print_card_key_info (estream_t fp, kbnode_t keyblock)
+           else
+             s2k_char = '#';  /* Key not found.  */
+ 
+-          tty_fprintf (fp, "%s%c  %s/%s  %n",
++          tty_fprintf (fp, "%s%c  %s/%s  ",
+                        node->pkt->pkttype == PKT_PUBLIC_KEY ? "sec" : "ssb",
+                        s2k_char,
+                        pubkey_string (pk, pkstrbuf, sizeof pkstrbuf),
+-                       keystr_from_pk (pk),
+-                       &indent);
++                       keystr_from_pk (pk));
+           tty_fprintf (fp, _("created: %s"), datestr_from_pk (pk));
+           tty_fprintf (fp, "  ");
+           tty_fprintf (fp, _("expires: %s"), expirestr_from_pk (pk));

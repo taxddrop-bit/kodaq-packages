@@ -1,0 +1,13 @@
+TERMUX_PKG_HOMEPAGE="https://github.com/libgme/game-music-emu"
+TERMUX_PKG_DESCRIPTION="A collection of video game music file emulators"
+TERMUX_PKG_LICENSE="LGPL-2.1"
+TERMUX_PKG_MAINTAINER="@termux"
+TERMUX_PKG_VERSION="0.6.6"
+TERMUX_PKG_SRCURL="https://github.com/libgme/game-music-emu/archive/refs/tags/${TERMUX_PKG_VERSION}.tar.gz"
+TERMUX_PKG_SHA256=26cc300d0259b694fa228502a51e5cda9c9897d6a82389fb93ce7a261511708d
+TERMUX_PKG_AUTO_UPDATE=true
+TERMUX_PKG_DEPENDS="libc++, zlib"
+TERMUX_PKG_EXTRA_CONFIGURE_ARGS="
+-DGME_YM2612_EMU=Nuked
+-DENABLE_UBSAN=OFF
+"

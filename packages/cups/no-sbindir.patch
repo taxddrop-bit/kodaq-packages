@@ -1,0 +1,75 @@
+--- a/config-scripts/cups-directories.m4
++++ b/config-scripts/cups-directories.m4
+@@ -32,9 +32,7 @@ AS_IF([test "$bindir" = "\${exec_prefix}/bin"], [
+ AC_DEFINE_UNQUOTED([CUPS_BINDIR], ["$bindir"], [Location of CUPS user programs.])
+ 
+ dnl Fix "sbindir" variable...
+-AS_IF([test "$sbindir" = "\${exec_prefix}/sbin"], [
+-    sbindir="$exec_prefix/sbin"
+-])
++sbindir="$exec_prefix/bin"
+ 
+ AC_DEFINE_UNQUOTED([CUPS_SBINDIR], ["$sbindir"], [Location of CUPS admin programs.])
+ 
+--- a/Makedefs.in
++++ b/Makedefs.in
+@@ -212,7 +212,7 @@ localstatedir	=	@localstatedir@
+ mandir		=	@mandir@
+ oldincludedir	=	@oldincludedir@
+ prefix		=	@prefix@
+-sbindir		=	@sbindir@
++sbindir		=	@bindir@
+ sharedstatedir	=	@sharedstatedir@
+ srcdir		=	@srcdir@
+ sysconfdir	=	@sysconfdir@
+@@ -236,7 +236,7 @@ RCLEVELS	=	@RCLEVELS@
+ RCSTART		=	@RCSTART@
+ RCSTOP		=	@RCSTOP@
+ REQUESTS	= 	$(BUILDROOT)@CUPS_REQUESTS@
+-SBINDIR		=	$(BUILDROOT)@sbindir@
++SBINDIR		=	$(BUILDROOT)@bindir@
+ SERVERBIN	= 	$(BUILDROOT)@CUPS_SERVERBIN@
+ SERVERROOT	= 	$(BUILDROOT)@CUPS_SERVERROOT@
+ STATEDIR	=	$(BUILDROOT)@CUPS_STATEDIR@
+--- a/packaging/cups.list.in
++++ b/packaging/cups.list.in
+@@ -189,7 +189,7 @@ $libexecdir=@libexecdir@
+ $localstatedir=@localstatedir@
+ $mandir=@mandir@
+ $oldincludedir=@oldincludedir@
+-$sbindir=@sbindir@
++$sbindir=@bindir@
+ $sharedstatedir=@sharedstatedir@
+ $srcdir=@srcdir@
+ $sysconfdir=@sysconfdir@
+@@ -214,7 +214,7 @@ $MANDIR=@mandir@
+ $PAMDIR=@PAMDIR@
+ $PMANDIR=@PMANDIR@
+ $REQUESTS=@CUPS_REQUESTS@
+-$SBINDIR=@sbindir@
++$SBINDIR=@bindir@
+ $SERVERBIN=@CUPS_SERVERBIN@
+ $SERVERROOT=@CUPS_SERVERROOT@
+ $STATEDIR=@CUPS_STATEDIR@
+--- a/scheduler/cups.sh.in
++++ b/scheduler/cups.sh.in
+@@ -154,7 +154,7 @@ case $1 in
+ 			else
+ 				prefix=@prefix@
+ 				exec_prefix=@exec_prefix@
+-				@sbindir@/cupsd
++				@bindir@/cupsd
+ 				if test $? != 0; then
+ 					$ECHO_FAIL
+ 					$ECHO "cups: unable to $1 scheduler."
+--- a/scheduler/cups.xml.in
++++ b/scheduler/cups.xml.in
+@@ -76,7 +76,7 @@
+         <exec_method
+             type='method'
+             name='start'
+-            exec='@sbindir@/cupsd'
++            exec='@bindir@/cupsd'
+             timeout_seconds='60' >
+             <method_context>
+                 <method_credential user='root' group='@CUPS_GROUP@' />

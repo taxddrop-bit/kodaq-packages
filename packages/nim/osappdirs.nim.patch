@@ -1,0 +1,11 @@
+--- a/lib/std/private/osappdirs.nim
++++ b/lib/std/private/osappdirs.nim
+@@ -174,7 +174,7 @@ proc getTempDir*(): string {.rtl, extern: "nos$1",
+         # environment (Termux sets `TMPDIR`) and only then use the old default.
+         getTempDirImpl(result)
+         if result.len == 0:
+-          result = "/data/local/tmp"
++          result = "@TERMUX_PREFIX@/tmp"
+       else:
+         getTempDirImpl(result)
+     if result.len == 0:

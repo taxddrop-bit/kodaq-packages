@@ -1,0 +1,59 @@
+--- a/vendor/libbase/file.cpp
++++ b/vendor/libbase/file.cpp
+@@ -497,7 +497,10 @@ bool Realpath(const std::string& path, std::string* result) {
+ std::string GetExecutablePath() {
+ #if defined(__linux__)
+   std::string path;
+-  android::base::Readlink("/proc/self/exe", &path);
++  if (const char *tmp = std::getenv("TERMUX_EXEC__PROC_SELF_EXE"))
++    path.assign(tmp);
++  else
++    android::base::Readlink("/proc/self/exe", &path);
+   return path;
+ #elif defined(__APPLE__)
+   char path[PATH_MAX + 1];
+--- a/vendor/adb/client/main.cpp
++++ b/vendor/adb/client/main.cpp
+@@ -233,10 +233,7 @@ int adb_server_main(int is_daemon, const std::string& socket_spec, const char* o
+ 
+ #if defined(__linux__)
+     // Write our location to .android/adb.$PORT, so that older clients can exec us.
+-    std::string path;
+-    if (!android::base::Readlink("/proc/self/exe", &path)) {
+-        PLOG(ERROR) << "failed to readlink /proc/self/exe";
+-    }
++    std::string path = android::base::GetExecutablePath();
+ 
+     std::optional<std::string> server_executable_path = adb_get_server_executable_path();
+     if (server_executable_path) {
+--- a/vendor/extras/alloc-stress/alloc-stress.cpp
++++ b/vendor/extras/alloc-stress/alloc-stress.cpp
+@@ -117,7 +117,14 @@ pid_t createProcess(Pipe pipe, const char* exName, const char* arg, bool use_mem
+         snprintf(readFdStr, sizeof(readFdStr), "%d", pipe.getReadFd());
+         snprintf(writeFdStr, sizeof(writeFdStr), "%d", pipe.getWriteFd());
+         char exPath[PATH_MAX];
+-        ssize_t exPathLen = readlink("/proc/self/exe", exPath, sizeof(exPath));
++        ssize_t exPathLen;
++        const char *tmp;
++        if (tmp = getenv("TERMUX_EXEC__PROC_SELF_EXE")) {
++            strncpy(exPath, tmp, sizeof(exPath));
++            exPathLen = strlen(exPath)
++        } else {
++            exPathLen = readlink("/proc/self/exe", exPath, sizeof(exPath));
++        }
+         bool isExPathAvailable =
+                 exPathLen != -1 && exPathLen < static_cast<ssize_t>(sizeof(exPath));
+         if (isExPathAvailable) {
+--- a/vendor/extras/simpleperf/environment.cpp
++++ b/vendor/extras/simpleperf/environment.cpp
+@@ -727,7 +727,9 @@ class RunAs : public InAppRunner {
+ 
+ bool RunAs::Prepare() {
+   // run-as can't run /data/local/tmp/simpleperf directly. So copy simpleperf binary if needed.
+-  if (!android::base::Readlink("/proc/self/exe", &simpleperf_path_)) {
++  if (const char *tmp = std::getenv("TERMUX_EXEC__PROC_SELF_EXE"))
++    simpleperf_path_.assign(tmp);
++  else if (!android::base::Readlink("/proc/self/exe", &simpleperf_path_)) {
+     PLOG(ERROR) << "ReadLink failed";
+     return false;
+   }

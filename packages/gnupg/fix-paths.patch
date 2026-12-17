@@ -1,0 +1,209 @@
+--- a/dirmngr/certcache.c
++++ b/dirmngr/certcache.c
+@@ -706,11 +706,8 @@ load_certs_from_system (void)
+ #ifdef DEFAULT_TRUST_STORE_FILE
+     { DEFAULT_TRUST_STORE_FILE }
+ #else
+-    { "/etc/ssl/ca-bundle.pem" },
+-    { "/etc/ssl/certs/ca-certificates.crt" },
+-    { "/etc/pki/tls/cert.pem" },
+-    { "/usr/local/share/certs/ca-root-nss.crt" },
+-    { "/etc/ssl/cert.pem" }
++    { "@TERMUX_PREFIX@/etc/tls/cert.pem" },
++    { "@TERMUX_PREFIX@/etc/ssl/cert.pem" }
+ #endif /*!DEFAULT_TRUST_STORE_FILE*/
+   };
+   int idx;
+--- a/dirmngr/dns.c
++++ b/dirmngr/dns.c
+@@ -5227,7 +5227,7 @@ struct dns_hosts *dns_hosts_local(int *error_) {
+ 	if (!(hosts = dns_hosts_open(&error)))
+ 		goto error;
+ 
+-	if ((error = dns_hosts_loadpath(hosts, "/etc/hosts")))
++	if ((error = dns_hosts_loadpath(hosts, "@TERMUX_PREFIX@/etc/hosts")))
+ 		goto error;
+ 
+ 	return hosts;
+@@ -5544,7 +5544,7 @@ struct dns_resolv_conf *dns_resconf_local(int *error_) {
+ 	if (!(resconf = dns_resconf_open(&error)))
+ 		goto error;
+ 
+-	if ((error = dns_resconf_loadpath(resconf, "/etc/resolv.conf"))) {
++	if ((error = dns_resconf_loadpath(resconf, "@TERMUX_PREFIX@/etc/resolv.conf"))) {
+ 		/*
+ 		 * NOTE: Both the glibc and BIND9 resolvers ignore a missing
+ 		 * /etc/resolv.conf, defaulting to a nameserver of
+@@ -5556,7 +5556,7 @@ struct dns_resolv_conf *dns_resconf_local(int *error_) {
+ 			goto error;
+ 	}
+ 
+-	if ((error = dns_nssconf_loadpath(resconf, "/etc/nsswitch.conf"))) {
++	if ((error = dns_nssconf_loadpath(resconf, "@TERMUX_PREFIX@/etc/nsswitch.conf"))) {
+ 		if (error != ENOENT)
+ 			goto error;
+ 	}
+@@ -10590,7 +10590,7 @@ static struct dns_resolv_conf *resconf(void) {
+ 		panic("dns_resconf_open: %s", dns_strerror(error));
+ 
+ 	if (!MAIN.resconf.count)
+-		MAIN.resconf.path[MAIN.resconf.count++]	= "/etc/resolv.conf";
++		MAIN.resconf.path[MAIN.resconf.count++]	= "@TERMUX_PREFIX@/etc/resolv.conf";
+ 
+ 	for (i = 0; i < MAIN.resconf.count; i++) {
+ 		path	= MAIN.resconf.path[i];
+@@ -10639,11 +10639,11 @@ static struct dns_hosts *hosts(void) {
+ 		return *hosts;
+ 
+ 	if (!MAIN.hosts.count) {
+-		MAIN.hosts.path[MAIN.hosts.count++]	= "/etc/hosts";
++		MAIN.hosts.path[MAIN.hosts.count++]	= "@TERMUX_PREFIX@/etc/hosts";
+ 
+ 		/* Explicitly test dns_hosts_local() */
+ 		if (!(*hosts = dns_hosts_local(&error)))
+-			panic("%s: %s", "/etc/hosts", dns_strerror(error));
++			panic("%s: %s", "@TERMUX_PREFIX@/etc/hosts", dns_strerror(error));
+ 
+ 		return *hosts;
+ 	}
+--- a/dirmngr/dns-stuff.c
++++ b/dirmngr/dns-stuff.c
+@@ -122,7 +122,7 @@ int dn_skipname(const unsigned char *, const unsigned char *);
+ #define DEFAULT_TIMEOUT 30
+ 
+ 
+-#define RESOLV_CONF_NAME "/etc/resolv.conf"
++#define RESOLV_CONF_NAME "@TERMUX_PREFIX@/etc/resolv.conf"
+ 
+ /* Two flags to enable verbose and debug mode.  */
+ static int opt_verbose;
+@@ -619,7 +619,7 @@ libdns_init (ctrl_t ctrl)
+     derr = dns_hosts_loadpath (ld.hosts, hosts_path);
+     xfree (hosts_path);
+ #else
+-    derr = dns_hosts_loadpath (ld.hosts, "/etc/hosts");
++    derr = dns_hosts_loadpath (ld.hosts, "@TERMUX_PREFIX@/etc/hosts");
+ #endif
+     if (derr)
+       {
+--- a/dirmngr/ks-engine-ldap.c
++++ b/dirmngr/ks-engine-ldap.c
+@@ -2942,9 +2942,9 @@ ks_ldap_put (ctrl_t ctrl, parsed_uri_t uri,
+ 
+   if (dump_modlist)
+     {
+-      dump = es_fopen("/tmp/modlist.txt", "w");
++      dump = es_fopen("@TERMUX_PREFIX@/tmp/modlist.txt", "w");
+       if (! dump)
+-	log_error ("failed to open /tmp/modlist.txt: %s\n",
++	log_error ("failed to open @TERMUX_PREFIX@/tmp/modlist.txt: %s\n",
+ 		   gpg_strerror (gpg_error_from_syserror ()));
+ 
+       if (dump)
+--- a/g10/photoid.c
++++ b/g10/photoid.c
+@@ -468,7 +468,7 @@ setup_input_file (struct spawn_info *info, const char *name)
+ #else /* More unixish systems */
+       if (!(tmp = getenv ("TMPDIR"))
+           && !(tmp = getenv ("TMP")))
+-        tmp = "/tmp";
++        tmp = "@TERMUX_PREFIX@/tmp";
+ 
+       len += strlen (tmp);
+       info->tempdir = xmalloc (len);
+--- a/g13/be-encfs.c
++++ b/g13/be-encfs.c
+@@ -396,7 +396,7 @@ be_encfs_create_container (ctrl_t ctrl, const char *fname, tupledesc_t tuples,
+   if (err)
+     goto leave;
+ 
+-  mountpoint = xtrystrdup ("/tmp/.#g13_XXXXXX");
++  mountpoint = xtrystrdup ("@TERMUX_PREFIX@/tmp/.#g13_XXXXXX");
+   if (!mountpoint)
+     {
+       err = gpg_error_from_syserror ();
+@@ -406,7 +406,7 @@ be_encfs_create_container (ctrl_t ctrl, const char *fname, tupledesc_t tuples,
+     {
+       err = gpg_error_from_syserror ();
+       log_error (_("can't create directory '%s': %s\n"),
+-                 "/tmp/.#g13_XXXXXX", gpg_strerror (err));
++                 "@TERMUX_PREFIX@/tmp/.#g13_XXXXXX", gpg_strerror (err));
+       goto leave;
+     }
+ 
+--- a/g13/mount.c
++++ b/g13/mount.c
+@@ -82,14 +82,14 @@ g13_mount_container (ctrl_t ctrl, const char *filename, const char *mountpoint)
+ 
+   if (!mountpoint)
+     {
+-      mountpoint_buffer = xtrystrdup ("/tmp/g13-XXXXXX");
++      mountpoint_buffer = xtrystrdup ("@TERMUX_PREFIX@/tmp/g13-XXXXXX");
+       if (!mountpoint_buffer)
+         return gpg_error_from_syserror ();
+       if (!gnupg_mkdtemp (mountpoint_buffer))
+         {
+           err = gpg_error_from_syserror ();
+           log_error (_("can't create directory '%s': %s\n"),
+-                     "/tmp/g13-XXXXXX", gpg_strerror (err));
++                     "@TERMUX_PREFIX@/tmp/g13-XXXXXX", gpg_strerror (err));
+           xfree (mountpoint_buffer);
+           return err;
+         }
+--- a/scd/scdaemon.c
++++ b/scd/scdaemon.c
+@@ -783,10 +783,10 @@ main (int argc, char **argv )
+          write. */
+       if (allow_coredump)
+         {
+-          if (chdir("/tmp"))
+-            log_debug ("chdir to '/tmp' failed: %s\n", strerror (errno));
++          if (chdir("@TERMUX_PREFIX@/tmp"))
++            log_debug ("chdir to '@TERMUX_PREFIX@/tmp' failed: %s\n", strerror (errno));
+           else
+-            log_debug ("changed working directory to '/tmp'\n");
++            log_debug ("changed working directory to '@TERMUX_PREFIX@/tmp'\n");
+         }
+ 
+       /* In multi server mode we need to listen on an additional
+--- a/tests/gpgscm/ffi.c
++++ b/tests/gpgscm/ffi.c
+@@ -364,7 +364,7 @@ do_get_temp_path (scheme *sc, pointer args)
+     }
+   FFI_RETURN_STRING (sc, buffer);
+ #else
+-  FFI_RETURN_STRING (sc, "/tmp");
++  FFI_RETURN_STRING (sc, "@TERMUX_PREFIX@/tmp");
+ #endif
+ }
+ 
+--- a/tools/addgnupghome
++++ b/tools/addgnupghome
+@@ -70,10 +70,10 @@ one_user () {
+         return
+     fi
+     for f in $filelist; do
+-        if [ -d /etc/skel/.gnupg/$f ]; then
++        if [ -d @TERMUX_PREFIX@/etc/skel/.gnupg/$f ]; then
+             mkdir $f
+         else
+-            cp /etc/skel/.gnupg/$f $f
++            cp @TERMUX_PREFIX@/etc/skel/.gnupg/$f $f
+         fi
+         if ! chown $user $f ; then
+             error "error changing ownership of \`$f'"
+@@ -102,11 +102,11 @@ else
+     info "please note that only users from /etc/passwd are checked"
+ fi
+ 
+-if [ ! -d /etc/skel/.gnupg ]; then
+-    error "skeleton directory \`/etc/skel/.gnupg' does not exist"
++if [ ! -d @TERMUX_PREFIX@/etc/skel/.gnupg ]; then
++    error "skeleton directory \`@TERMUX_PREFIX@/etc/skel/.gnupg' does not exist"
+     exit 1
+ fi
+-cd "/etc/skel/.gnupg" || (error "error cd-ing to \`/etc/skel/.gnupg'"; exit 1)
++cd "@TERMUX_PREFIX@/etc/skel/.gnupg" || (error "error cd-ing to \`@TERMUX_PREFIX@/etc/skel/.gnupg'"; exit 1)
+ filelist=$(find . \( -type f -o -type d \) '!' -name '*~' '!' -name . -print)
+ 
+ 

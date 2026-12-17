@@ -1,0 +1,9 @@
+TERMUX_PKG_HOMEPAGE=https://github.com/seccomp/libseccomp
+TERMUX_PKG_DESCRIPTION="Enhanced seccomp library"
+TERMUX_PKG_LICENSE="LGPL-2.1"
+TERMUX_PKG_MAINTAINER="@termux"
+TERMUX_PKG_VERSION="2.6.2"
+TERMUX_PKG_SRCURL="https://github.com/seccomp/libseccomp/releases/download/v${TERMUX_PKG_VERSION}/libseccomp-${TERMUX_PKG_VERSION}.tar.gz"
+TERMUX_PKG_SHA256=6b845d352c6d7887d8d134c43d86850d40f5dcee11ad1675c18197ae4d869d42
+TERMUX_PKG_BREAKS="libseccomp-dev"
+TERMUX_PKG_REPLACES="libseccomp-dev"

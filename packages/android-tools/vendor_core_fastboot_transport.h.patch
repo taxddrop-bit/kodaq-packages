@@ -1,0 +1,13 @@
+--- a/vendor/core/fastboot/transport.h
++++ b/vendor/core/fastboot/transport.h
+@@ -45,6 +45,10 @@ class Transport {
+     // this will return immediately.
+     virtual Result<void> WaitForDisconnect() { return {}; }
+ 
++#ifdef __ANDROID__
++    virtual bool NotReusable() { return false; }
++#endif
++
+   private:
+     DISALLOW_COPY_AND_ASSIGN(Transport);
+ };

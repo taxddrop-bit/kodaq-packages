@@ -1,0 +1,331 @@
+--- a/wpa_supplicant/doc/docbook/wpa_supplicant.8
++++ b/wpa_supplicant/doc/docbook/wpa_supplicant.8
+@@ -357,7 +357,7 @@ started with:
+ .RS
+ 
+ .nf
+-wpa_supplicant -B -c/etc/wpa_supplicant.conf -iwlan0
++wpa_supplicant -B -c@TERMUX_PREFIX@/etc/wpa_supplicant.conf -iwlan0
+ .fi
+ .RE
+ .PP
+@@ -370,7 +370,7 @@ foreground with debugging enabled:
+ .RS
+ 
+ .nf
+-wpa_supplicant -c/etc/wpa_supplicant.conf -iwlan0 -d
++wpa_supplicant -c@TERMUX_PREFIX@/etc/wpa_supplicant.conf -iwlan0 -d
+ .fi
+ .RE
+ .PP
+@@ -382,7 +382,7 @@ wrapper that is able to initialize the interface.
+ .RS
+ 
+ .nf
+-wpa_supplicant -Dnl80211,wext -c/etc/wpa_supplicant.conf -iwlan0
++wpa_supplicant -Dnl80211,wext -c@TERMUX_PREFIX@/etc/wpa_supplicant.conf -iwlan0
+ .fi
+ .RE
+ .PP
+@@ -474,7 +474,7 @@ encrypted passwords.
+ .SH "QUICK START"
+ .PP
+ First, make a configuration file, e.g.
+-\fI/etc/wpa_supplicant.conf\fR, that describes the networks
++\fI@TERMUX_PREFIX@/etc/wpa_supplicant.conf\fR, that describes the networks
+ you are interested in.  See \fBwpa_supplicant.conf\fR(5)
+ for details.
+ .PP
+@@ -486,7 +486,7 @@ enabled:
+ .RS
+ 
+ .nf
+-wpa_supplicant -iwlan0 -c/etc/wpa_supplicant.conf -d
++wpa_supplicant -iwlan0 -c@TERMUX_PREFIX@/etc/wpa_supplicant.conf -d
+     
+ .fi
+ .RE
+@@ -498,7 +498,7 @@ without debugging:
+ .RS
+ 
+ .nf
+-wpa_supplicant -iwlan0 -c/etc/wpa_supplicant.conf -B
++wpa_supplicant -iwlan0 -c@TERMUX_PREFIX@/etc/wpa_supplicant.conf -B
+     
+ .fi
+ .RE
+@@ -513,16 +513,16 @@ For example, the following small changes to pcmcia-cs scripts
+ can be used to enable WPA support:
+ .PP
+ Add MODE="Managed" and WPA="y" to the network scheme in
+-\fI/etc/pcmcia/wireless.opts\fR\&.
++\fI@TERMUX_PREFIX@/etc/pcmcia/wireless.opts\fR\&.
+ .PP
+ Add the following block to the end of \fBstart\fR
+-action handler in \fI/etc/pcmcia/wireless\fR:
++action handler in \fI@TERMUX_PREFIX@/etc/pcmcia/wireless\fR:
+ .sp
+ .RS
+ 
+ .nf
+-if [ "$WPA" = "y" -a -x /usr/local/bin/wpa_supplicant ]; then
+-    /usr/local/bin/wpa_supplicant -B -c/etc/wpa_supplicant.conf -i$DEVICE
++if [ "$WPA" = "y" -a -x @TERMUX_PREFIX@/bin/wpa_supplicant ]; then
++    @TERMUX_PREFIX@/bin/wpa_supplicant -B -c@TERMUX_PREFIX@/etc/wpa_supplicant.conf -i$DEVICE
+ fi
+     
+ .fi
+@@ -530,12 +530,12 @@ fi
+ .PP
+ Add the following block to the end of \fBstop\fR
+ action handler (may need to be separated from other actions) in
+-\fI/etc/pcmcia/wireless\fR:
++\fI@TERMUX_PREFIX@/etc/pcmcia/wireless\fR:
+ .sp
+ .RS
+ 
+ .nf
+-if [ "$WPA" = "y" -a -x /usr/local/bin/wpa_supplicant ]; then
++if [ "$WPA" = "y" -a -x @TERMUX_PREFIX@/bin/wpa_supplicant ]; then
+     killall wpa_supplicant
+ fi
+     
+--- a/wpa_supplicant/doc/docbook/wpa_supplicant.conf.5
++++ b/wpa_supplicant/doc/docbook/wpa_supplicant.conf.5
+@@ -12,7 +12,7 @@ wpa_supplicant.conf \- configuration file for wpa_supplicant
+ \fBwpa_supplicant\fR is configured using a text
+ file that lists all accepted networks and security policies,
+ including pre-shared keys. See the example configuration file,
+-probably in \fB/usr/share/doc/wpa_supplicant/\fR, for
++probably in \fB@TERMUX_PREFIX@/share/doc/wpa_supplicant/\fR, for
+ detailed information about the configuration format and supported
+ fields.
+ .PP
+@@ -60,9 +60,9 @@ network={
+ 	group=CCMP TKIP
+ 	eap=TLS
+ 	identity="user@example.com"
+-	ca_cert="/etc/cert/ca.pem"
+-	client_cert="/etc/cert/user.pem"
+-	private_key="/etc/cert/user.prv"
++	ca_cert="@TERMUX_PREFIX@/etc/cert/ca.pem"
++	client_cert="@TERMUX_PREFIX@/etc/cert/user.pem"
++	private_key="@TERMUX_PREFIX@/etc/cert/user.prv"
+ 	private_key_passwd="password"
+ }
+ .fi
+@@ -84,7 +84,7 @@ network={
+ 	eap=PEAP
+ 	identity="user@example.com"
+ 	password="foobar"
+-	ca_cert="/etc/cert/ca.pem"
++	ca_cert="@TERMUX_PREFIX@/etc/cert/ca.pem"
+ 	phase1="peaplabel=0"
+ 	phase2="auth=MSCHAPV2"
+ }
+@@ -108,7 +108,7 @@ network={
+ 	identity="user@example.com"
+ 	anonymous_identity="anonymous@example.com"
+ 	password="foobar"
+-	ca_cert="/etc/cert/ca.pem"
++	ca_cert="@TERMUX_PREFIX@/etc/cert/ca.pem"
+ 	phase2="auth=MD5"
+ }
+ .fi
+@@ -129,9 +129,9 @@ network={
+ 	key_mgmt=IEEE8021X
+ 	eap=TLS
+ 	identity="user@example.com"
+-	ca_cert="/etc/cert/ca.pem"
+-	client_cert="/etc/cert/user.pem"
+-	private_key="/etc/cert/user.prv"
++	ca_cert="@TERMUX_PREFIX@/etc/cert/ca.pem"
++	client_cert="@TERMUX_PREFIX@/etc/cert/user.pem"
++	private_key="@TERMUX_PREFIX@/etc/cert/user.prv"
+ 	private_key_passwd="password"
+ 	eapol_flags=3
+ }
+@@ -159,14 +159,14 @@ network={
+ 	eap=TTLS PEAP TLS
+ 	identity="user@example.com"
+ 	password="foobar"
+-	ca_cert="/etc/cert/ca.pem"
+-	client_cert="/etc/cert/user.pem"
+-	private_key="/etc/cert/user.prv"
++	ca_cert="@TERMUX_PREFIX@/etc/cert/ca.pem"
++	client_cert="@TERMUX_PREFIX@/etc/cert/user.pem"
++	private_key="@TERMUX_PREFIX@/etc/cert/user.prv"
+ 	private_key_passwd="password"
+ 	phase1="peaplabel=0"
+-	ca_cert2="/etc/cert/ca2.pem"
+-	client_cert2="/etc/cer/user.pem"
+-	private_key2="/etc/cer/user.prv"
++	ca_cert2="@TERMUX_PREFIX@/etc/cert/ca2.pem"
++	client_cert2="@TERMUX_PREFIX@/etc/cer/user.pem"
++	private_key2="@TERMUX_PREFIX@/etc/cer/user.prv"
+ 	private_key2_passwd="password"
+ }
+ .fi
+--- a/wpa_supplicant/doc/docbook/wpa_supplicant.conf.sgml
++++ b/wpa_supplicant/doc/docbook/wpa_supplicant.conf.sgml
+@@ -18,7 +18,7 @@
+     <para><command>wpa_supplicant</command> is configured using a text
+     file that lists all accepted networks and security policies,
+     including pre-shared keys. See the example configuration file,
+-    probably in <command>/usr/share/doc/wpa_supplicant/</command>, for
++    probably in <command>@TERMUX_PREFIX@/share/doc/wpa_supplicant/</command>, for
+     detailed information about the configuration format and supported
+     fields.</para>
+ 
+@@ -69,9 +69,9 @@ network={
+ 	group=CCMP TKIP
+ 	eap=TLS
+ 	identity="user@example.com"
+-	ca_cert="/etc/cert/ca.pem"
+-	client_cert="/etc/cert/user.pem"
+-	private_key="/etc/cert/user.prv"
++	ca_cert="@TERMUX_PREFIX@/etc/cert/ca.pem"
++	client_cert="@TERMUX_PREFIX@/etc/cert/user.pem"
++	private_key="@TERMUX_PREFIX@/etc/cert/user.prv"
+ 	private_key_passwd="password"
+ }
+ </programlisting></blockquote>   
+@@ -91,7 +91,7 @@ network={
+ 	eap=PEAP
+ 	identity="user@example.com"
+ 	password="foobar"
+-	ca_cert="/etc/cert/ca.pem"
++	ca_cert="@TERMUX_PREFIX@/etc/cert/ca.pem"
+ 	phase1="peaplabel=0"
+ 	phase2="auth=MSCHAPV2"
+ }
+@@ -114,7 +114,7 @@ network={
+ 	identity="user@example.com"
+ 	anonymous_identity="anonymous@example.com"
+ 	password="foobar"
+-	ca_cert="/etc/cert/ca.pem"
++	ca_cert="@TERMUX_PREFIX@/etc/cert/ca.pem"
+ 	phase2="auth=MD5"
+ }
+ </programlisting></blockquote>
+@@ -134,9 +134,9 @@ network={
+ 	key_mgmt=IEEE8021X
+ 	eap=TLS
+ 	identity="user@example.com"
+-	ca_cert="/etc/cert/ca.pem"
+-	client_cert="/etc/cert/user.pem"
+-	private_key="/etc/cert/user.prv"
++	ca_cert="@TERMUX_PREFIX@/etc/cert/ca.pem"
++	client_cert="@TERMUX_PREFIX@/etc/cert/user.pem"
++	private_key="@TERMUX_PREFIX@/etc/cert/user.prv"
+ 	private_key_passwd="password"
+ 	eapol_flags=3
+ }
+@@ -163,14 +163,14 @@ network={
+ 	eap=TTLS PEAP TLS
+ 	identity="user@example.com"
+ 	password="foobar"
+-	ca_cert="/etc/cert/ca.pem"
+-	client_cert="/etc/cert/user.pem"
+-	private_key="/etc/cert/user.prv"
++	ca_cert="@TERMUX_PREFIX@/etc/cert/ca.pem"
++	client_cert="@TERMUX_PREFIX@/etc/cert/user.pem"
++	private_key="@TERMUX_PREFIX@/etc/cert/user.prv"
+ 	private_key_passwd="password"
+ 	phase1="peaplabel=0"
+-	ca_cert2="/etc/cert/ca2.pem"
+-	client_cert2="/etc/cer/user.pem"
+-	private_key2="/etc/cer/user.prv"
++	ca_cert2="@TERMUX_PREFIX@/etc/cert/ca2.pem"
++	client_cert2="@TERMUX_PREFIX@/etc/cer/user.pem"
++	private_key2="@TERMUX_PREFIX@/etc/cer/user.prv"
+ 	private_key2_passwd="password"
+ }
+ </programlisting></blockquote>
+--- a/wpa_supplicant/doc/docbook/wpa_supplicant.sgml
++++ b/wpa_supplicant/doc/docbook/wpa_supplicant.sgml
+@@ -531,7 +531,7 @@
+     started with:</para>
+ 
+ <blockquote><programlisting>
+-wpa_supplicant -B -c/etc/wpa_supplicant.conf -iwlan0
++wpa_supplicant -B -c@TERMUX_PREFIX@/etc/wpa_supplicant.conf -iwlan0
+ </programlisting></blockquote>
+ 
+     <para>This makes the process fork into the background.</para>
+@@ -541,7 +541,7 @@ wpa_supplicant -B -c/etc/wpa_supplicant.conf -iwlan0
+     foreground with debugging enabled:</para>
+ 
+ <blockquote><programlisting>
+-wpa_supplicant -c/etc/wpa_supplicant.conf -iwlan0 -d
++wpa_supplicant -c@TERMUX_PREFIX@/etc/wpa_supplicant.conf -iwlan0 -d
+ </programlisting></blockquote>
+ 
+     <para>If the specific driver wrapper is not known beforehand, it is
+@@ -550,7 +550,7 @@ wpa_supplicant -c/etc/wpa_supplicant.conf -iwlan0 -d
+     wrapper that is able to initialize the interface.</para>
+ 
+ <blockquote><programlisting>
+-wpa_supplicant -Dnl80211,wext -c/etc/wpa_supplicant.conf -iwlan0
++wpa_supplicant -Dnl80211,wext -c@TERMUX_PREFIX@/etc/wpa_supplicant.conf -iwlan0
+ </programlisting></blockquote>
+ 
+     <para><command>wpa_supplicant</command> can control multiple
+@@ -683,7 +683,7 @@ wpa_supplicant \
+     <title>Quick Start</title>
+ 
+     <para>First, make a configuration file, e.g.
+-    <filename>/etc/wpa_supplicant.conf</filename>, that describes the networks
++    <filename>@TERMUX_PREFIX@/etc/wpa_supplicant.conf</filename>, that describes the networks
+     you are interested in.  See <citerefentry>
+ 	<refentrytitle>wpa_supplicant.conf</refentrytitle>
+ 	<manvolnum>5</manvolnum>
+@@ -696,7 +696,7 @@ wpa_supplicant \
+     enabled:</para>
+ 
+     <blockquote><programlisting>
+-wpa_supplicant -iwlan0 -c/etc/wpa_supplicant.conf -d
++wpa_supplicant -iwlan0 -c@TERMUX_PREFIX@/etc/wpa_supplicant.conf -d
+     </programlisting></blockquote>
+ 
+     <para>Assuming everything goes fine, you can start using following
+@@ -704,7 +704,7 @@ wpa_supplicant -iwlan0 -c/etc/wpa_supplicant.conf -d
+     without debugging:</para>
+ 
+     <blockquote><programlisting>
+-wpa_supplicant -iwlan0 -c/etc/wpa_supplicant.conf -B
++wpa_supplicant -iwlan0 -c@TERMUX_PREFIX@/etc/wpa_supplicant.conf -B
+     </programlisting></blockquote>
+ 
+     <para>Please note that if you included more than one driver
+@@ -725,24 +725,24 @@ wpa_supplicant -iwlan0 -c/etc/wpa_supplicant.conf -B
+     can be used to enable WPA support:</para>
+ 
+     <para>Add MODE="Managed" and WPA="y" to the network scheme in
+-    <filename>/etc/pcmcia/wireless.opts</filename>.</para>
++    <filename>@TERMUX_PREFIX@/etc/pcmcia/wireless.opts</filename>.</para>
+ 
+     <para>Add the following block to the end of <emphasis>start</emphasis>
+-    action handler in <filename>/etc/pcmcia/wireless</filename>:</para>
++    action handler in <filename>@TERMUX_PREFIX@/etc/pcmcia/wireless</filename>:</para>
+ 
+     <blockquote><programlisting>
+-if [ "$WPA" = "y" -a -x /usr/local/bin/wpa_supplicant ]; then
+-    /usr/local/bin/wpa_supplicant -B -c/etc/wpa_supplicant.conf -i$DEVICE
++if [ "$WPA" = "y" -a -x @TERMUX_PREFIX@/bin/wpa_supplicant ]; then
++    @TERMUX_PREFIX@/bin/wpa_supplicant -B -c@TERMUX_PREFIX@/etc/wpa_supplicant.conf -i$DEVICE
+ fi
+     </programlisting></blockquote>
+ 
+ 
+     <para>Add the following block to the end of <emphasis>stop</emphasis>
+     action handler (may need to be separated from other actions) in
+-    <filename>/etc/pcmcia/wireless</filename>:</para>
++    <filename>@TERMUX_PREFIX@/etc/pcmcia/wireless</filename>:</para>
+ 
+     <blockquote><programlisting>
+-if [ "$WPA" = "y" -a -x /usr/local/bin/wpa_supplicant ]; then
++if [ "$WPA" = "y" -a -x @TERMUX_PREFIX@/bin/wpa_supplicant ]; then
+     killall wpa_supplicant
+ fi
+     </programlisting></blockquote>

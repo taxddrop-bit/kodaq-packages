@@ -1,0 +1,14 @@
+--- a/scheduler/conf.c
++++ b/scheduler/conf.c
+@@ -1226,11 +1226,6 @@ cupsdReadConfiguration(void)
+       else if (!S_ISDIR(tmpinfo.st_mode))
+         cupsdLogMessage(CUPSD_LOG_ERROR, "TMPDIR (%s) is not a directory.",
+ 	                tmpdir);
+-      else if ((tmpinfo.st_uid != User || !(tmpinfo.st_mode & S_IWUSR)) &&
+-               (tmpinfo.st_gid != Group || !(tmpinfo.st_mode & S_IWGRP)) &&
+-	       !(tmpinfo.st_mode & S_IWOTH))
+-        cupsdLogMessage(CUPSD_LOG_ERROR,
+-	                "TMPDIR (%s) has the wrong permissions.", tmpdir);
+       else
+         cupsdSetString(&TempDir, tmpdir);
+     }

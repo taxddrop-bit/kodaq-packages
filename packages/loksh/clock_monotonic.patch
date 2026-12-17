@@ -1,0 +1,30 @@
+--- a/c_sh.c
++++ b/c_sh.c
+@@ -7,6 +7,7 @@
+ #include <lolibc/sys/resource.h>
+ #include <lolibc/sys/stat.h>
+ #include <lolibc/sys/time.h>
++#include <linux/time.h>
+ 
+ #include <ctype.h>
+ #include <errno.h>
+--- a/mail.c
++++ b/mail.c
+@@ -7,6 +7,7 @@
+ 
+ #include <lolibc/sys/stat.h>
+ #include <lolibc/sys/time.h>
++#include <linux/time.h>
+ 
+ #include <lolibc/string.h>
+ #include <time.h>
+--- a/var.c
++++ b/var.c
+@@ -2,6 +2,7 @@
+ 
+ #include <lolibc/sys/stat.h>
+ #include <lolibc/sys/time.h>
++#include <linux/time.h>
+ 
+ #include <ctype.h>
+ #include <errno.h>

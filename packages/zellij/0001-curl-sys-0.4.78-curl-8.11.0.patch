@@ -1,0 +1,11 @@
+--- a/zellij-utils/Cargo.toml
++++ b/zellij-utils/Cargo.toml
+@@ -51,7 +51,7 @@ log4rs = { version = "1.2.0", default-features = false, features = ["pattern_enc
+ interprocess = { workspace = true }
+ openssl-sys = { version = "0.9.93", default-features = false, features = ["vendored"], optional = true }
+ isahc = { workspace = true }
+-curl-sys = { version = "0.4", default-features = false, features = ["force-system-lib-on-osx", "ssl"], optional = true }
++curl-sys = { version = "0.4.78", default-features = false, features = ["force-system-lib-on-osx", "ssl"], optional = true }
+ humantime = { workspace = true }
+ suggest = { workspace = true }
+ names = { workspace = true }

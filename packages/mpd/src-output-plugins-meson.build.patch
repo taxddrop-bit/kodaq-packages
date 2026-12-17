@@ -1,0 +1,15 @@
+--- a/src/output/plugins/meson.build
++++ b/src/output/plugins/meson.build
+@@ -103,12 +103,8 @@ if libshout_dep.found()
+   need_encoder = true
+ endif
+ 
+-if is_android
+   sles_dep = c_compiler.find_library('OpenSLES')
+   output_plugins_sources += 'sles/SlesOutputPlugin.cxx'
+-else
+-  sles_dep = dependency('', required: false)
+-endif
+ 
+ if libsndio_dep.found()
+   output_plugins_sources += 'SndioOutputPlugin.cxx'

@@ -1,0 +1,25 @@
+--- a/goo/gstrtod.cc
++++ b/goo/gstrtod.cc
+@@ -39,7 +39,9 @@ double gstrtod(const char *nptr, char **endptr)
+ {
+     char *fail_pos;
+     double val;
++#ifndef __ANDROID__
+     struct lconv *locale_data;
++#endif
+     const char *decimal_point;
+     int decimal_point_len;
+     const char *p, *decimal_point_pos;
+@@ -48,8 +50,12 @@ double gstrtod(const char *nptr, char **endptr)
+ 
+     fail_pos = nullptr;
+ 
++#ifdef __ANDROID__
++    decimal_point = ".";
++#else
+     locale_data = localeconv();
+     decimal_point = locale_data->decimal_point;
++#endif
+     decimal_point_len = strlen(decimal_point);
+ 
+     decimal_point_pos = nullptr;

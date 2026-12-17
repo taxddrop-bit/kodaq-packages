@@ -1,0 +1,13 @@
+--- a/src/file_utils.rs
++++ b/src/file_utils.rs
+@@ -9,8 +9,8 @@ use crate::ioctl::{self, *};
+
+ //---------------------------------------
+
+-fn test_bit(mode: u32, flag: u32) -> bool {
+-    (mode & libc::S_IFMT) == flag
++fn test_bit(mode: u32, flag: libc::mode_t) -> bool {
++    (mode & libc::S_IFMT as u32) == flag as u32
+ }
+
+ fn is_file_or_blk_(info: &libc::stat64) -> bool {

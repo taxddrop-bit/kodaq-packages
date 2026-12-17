@@ -1,0 +1,33 @@
+--- a/electrum/electrum
++++ b/electrum/electrum
+@@ -41,7 +41,7 @@ from typing import TYPE_CHECKING, Optional, Dict
+ 
+ script_dir = os.path.dirname(os.path.realpath(__file__))
+ is_pyinstaller = getattr(sys, 'frozen', False)
+-is_android = 'ANDROID_DATA' in os.environ
++is_android = False
+ is_appimage = 'APPIMAGE' in os.environ
+ is_binary_distributable = is_pyinstaller or is_android or is_appimage
+ # is_local: unpacked tar.gz but not pip installed, or git clone
+--- a/electrum/platform.py
++++ b/electrum/platform.py
+@@ -3,7 +3,7 @@ import sys
+ 
+ 
+ def is_android():
+-    return 'ANDROID_DATA' in os.environ
++    return False
+ 
+ 
+ def is_linux():
+--- a/run_electrum
++++ b/run_electrum
+@@ -41,7 +41,7 @@ from typing import TYPE_CHECKING, Optional, Dict
+ 
+ script_dir = os.path.dirname(os.path.realpath(__file__))
+ is_pyinstaller = getattr(sys, 'frozen', False)
+-is_android = 'ANDROID_DATA' in os.environ
++is_android = False
+ is_appimage = 'APPIMAGE' in os.environ
+ is_binary_distributable = is_pyinstaller or is_android or is_appimage
+ # is_local: unpacked tar.gz but not pip installed, or git clone

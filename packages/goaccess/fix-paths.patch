@@ -1,0 +1,95 @@
+--- a/config/goaccess.conf
++++ b/config/goaccess.conf
+@@ -361,11 +361,11 @@ with-mouse false
+ 
+ # Path to read named pipe (FIFO).
+ #
+-#fifo-in /tmp/wspipein.fifo
++#fifo-in @TERMUX_PREFIX@/tmp/wspipein.fifo
+ 
+ # Path to write named pipe (FIFO).
+ #
+-#fifo-out /tmp/wspipeout.fifo
++#fifo-out @TERMUX_PREFIX@/tmp/wspipeout.fifo
+ 
+ 
+ ## WebSocket Authentication
+@@ -838,8 +838,8 @@ static-file .zst
+ ######################################
+ 
+ # Path where the persisted database files are stored on disk.
+-# The default value is the /tmp directory.
+-#db-path /tmp
++# The default value is the @TERMUX_PREFIX@/tmp directory.
++#db-path @TERMUX_PREFIX@/tmp
+ 
+ # Persist parsed data into disk.
+ #persist true
+--- a/goaccess.1
++++ b/goaccess.1
+@@ -988,7 +988,7 @@ Log unknown browsers and OSs to the specified file.
+ .TP
+ \fB\-\-no-global-config
+ Do not load the global configuration file. This directory should normally be
+-/usr/local/etc, unless specified with
++@TERMUX_PREFIX@/etc, unless specified with
+ .I --sysconfdir=/dir.
+ See --dcf option for finding the default configuration file.
+ .SS
+@@ -1398,7 +1398,7 @@ and examples below.
+ .TP
+ \fB\-\-db-path=<dir>
+ Path where the on-disk database files are stored. The default value is the
+-.I /tmp
++.I @TERMUX_PREFIX@/tmp
+ directory.
+ 
+ .SH CUSTOM LOG/DATE FORMAT
+--- a/src/goaccess.c
++++ b/src/goaccess.c
+@@ -1920,7 +1920,7 @@ generate_fifo_name (void) {
+   size_t len;
+ 
+   if ((tmp = getenv ("TMPDIR")) == NULL)
+-    tmp = "/tmp";
++    tmp = "@TERMUX_PREFIX@/tmp";
+ 
+   memset (fname, 0, sizeof (fname));
+   genstr (fname, RAND_FN - 1);
+--- a/src/gstorage.h
++++ b/src/gstorage.h
+@@ -33,7 +33,7 @@
+ #include "commons.h"
+ #include "parser.h"
+ 
+-#define DB_PATH "/tmp"
++#define DB_PATH "@TERMUX_PREFIX@/tmp"
+ 
+ /* Separator used to encode TLS hierarchy paths in storage. */
+ #define TLS_HIERARCHY_SEPARATOR '/'
+--- a/src/options.c
++++ b/src/options.c
+@@ -322,7 +322,7 @@ cmd_help (void)
+   "  --date-spec=<date|hr|min>       - Date specificity. Possible values: `date`\n"
+   "                                    (default), `hr` or `min`.\n"
+   "  --db-path=<path>                - Persist data to disk on exit to the given\n"
+-  "                                    path or /tmp as default.\n"
++  "                                    path or @TERMUX_PREFIX@/tmp as default.\n"
+   "  --double-decode                 - Decode double-encoded values.\n"
+   "  --enable-panel=<PANEL>          - Enable parsing/displaying the given panel.\n"
+   "  --fname-as-vhost=<regex>        - Use log filename(s) as virtual host(s).\n"
+@@ -346,12 +346,12 @@ cmd_help (void)
+   "  --no-strict-status              - Disable HTTP status code validation.\n"
+   "  --num-tests=<number>            - Number of lines to test. >= 0 (10 default)\n"
+   "  --persist                       - Persist data to disk on exit to the given\n"
+-  "                                    --db-path or to /tmp.\n"
++  "                                    --db-path or to @TERMUX_PREFIX@/tmp.\n"
+   "  --process-and-exit              - Parse log and exit without outputting data.\n"
+   "  --real-os                       - Display real OS names. e.g, Windows XP,\n"
+   "                                    Snow Leopard.\n"
+   "  --restore                       - Restore data from disk from the given\n"
+-  "                                    --db-path or from /tmp.\n"
++  "                                    --db-path or from @TERMUX_PREFIX@/tmp.\n"
+   "  --sort-panel=PANEL,METRIC,ORDER - Sort panel on initial load. e.g.,\n"
+   "                                    --sort-panel=VISITORS,BY_HITS,ASC.\n"
+   "                                    See manpage for a list of panels/fields.\n"

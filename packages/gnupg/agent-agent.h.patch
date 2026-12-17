@@ -1,0 +1,11 @@
+--- a/agent/agent.h
++++ b/agent/agent.h
+@@ -411,7 +411,7 @@ typedef int (*lookup_ttl_t)(const char *hexgrip);
+   agent_Lunderscore (ctrl_t ctrl, const char *string)           \
+   {                                                             \
+     return ctrl? i18n_localegettext (ctrl->lc_messages, string) \
+-      /*     */: gettext (string);                              \
++      /*     */: string;                              \
+   }
+ #else
+ #define L_(a) (a)

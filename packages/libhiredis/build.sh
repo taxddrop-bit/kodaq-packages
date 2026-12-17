@@ -1,0 +1,11 @@
+TERMUX_PKG_HOMEPAGE="https://github.com/redis/hiredis"
+TERMUX_PKG_DESCRIPTION="Hiredis is a minimalistic C client library for the Redis database"
+TERMUX_PKG_LICENSE="BSD 3-Clause"
+TERMUX_PKG_MAINTAINER="@termux"
+TERMUX_PKG_VERSION="1.5.1"
+TERMUX_PKG_SRCURL="https://github.com/redis/hiredis/archive/refs/tags/v${TERMUX_PKG_VERSION}.tar.gz"
+TERMUX_PKG_SHA256=f5ec19151c0f4f15ca018c22b17b6f6739a672a4fc0c085b692aef69a154ebef
+TERMUX_PKG_BUILD_DEPENDS="binutils"
+TERMUX_PKG_BUILD_IN_SRC=true
+TERMUX_PKG_AUTO_UPDATE=true
+TERMUX_PKG_UPDATE_TAG_TYPE="newest-tag"

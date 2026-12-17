@@ -1,0 +1,11 @@
+--- a/src/command/cmd_funcs.c
++++ b/src/command/cmd_funcs.c
+@@ -5213,7 +5213,7 @@ cmd_privileges(ProfWin* window, const gchar* const command, gchar** args)
+ gboolean
+ cmd_charset(ProfWin* window, const gchar* const command, gchar** args)
+ {
+-    char* codeset = nl_langinfo(CODESET);
++    char* codeset = "UTF-8";
+     char* lang = getenv("LANG");
+ 
+     cons_show("Charset information:");

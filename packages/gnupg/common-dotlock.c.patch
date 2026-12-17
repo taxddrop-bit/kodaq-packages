@@ -1,0 +1,13 @@
+--- a/common/dotlock.c
++++ b/common/dotlock.c
+@@ -623,6 +623,10 @@ read_lockfile (dotlock_t h, int *same_node, int *r_fd)
+ static int
+ use_hardlinks_p (const char *tname)
+ {
++#ifdef __ANDROID__
++  return 1;
++#endif
++
+   char *lname;
+   struct stat sb;
+   unsigned int nlink;

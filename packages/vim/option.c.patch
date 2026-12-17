@@ -1,0 +1,13 @@
+--- a/./src/option.c
++++ b/./src/option.c
+@@ -156,8 +156,8 @@ set_init_default_backupskip(void)
+ 	    p = (char_u *)"/private/tmp";
+ 	    plen = (int)STRLEN_LITERAL("/private/tmp");
+ # else
+-	    p = (char_u *)"/tmp";
+-	    plen = (int)STRLEN_LITERAL("/tmp");
++	    p = (char_u *)"@TERMUX_PREFIX@/tmp";
++	    plen = (int)STRLEN_LITERAL("@TERMUX_PREFIX@/tmp");
+ # endif
+ 	}
+ 	else

@@ -1,0 +1,26 @@
+--- a/src/bin/lfortran.cpp
++++ b/src/bin/lfortran.cpp
+@@ -1942,7 +1942,11 @@ int compile_to_object_file_cpp(const std::string &infile,
+             out << src;
+         }
+ 
++#ifdef __ANDROID__
++        std::string CXX = "clang++";
++#else
+         std::string CXX = "g++";
++#endif
+         std::string options;
+         if (compiler_options.openmp) {
+             options += "-fopenmp ";
+@@ -2755,7 +2759,11 @@ int link_executable(const std::vector<std::string> &infiles,
+             return 10;
+         }
+     } else if (backend == Backend::cpp) {
++#ifdef __ANDROID__
++        std::string CXX = "clang++";
++#else
+         std::string CXX = "g++";
++#endif
+         std::string options, post_options;
+         if (static_executable) {
+             options += " -static ";

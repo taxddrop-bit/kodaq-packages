@@ -1,0 +1,14 @@
+--- a/internal/core/core.go
++++ b/internal/core/core.go
+@@ -55,9 +55,8 @@ var defaultConfPaths = []string{
+ }
+ 
+ var defaultConfPathsNotWin = []string{
+-	"/usr/local/etc/mediamtx.yml",
+-	"/usr/etc/mediamtx.yml",
+-	"/etc/mediamtx/mediamtx.yml",
++	"@TERMUX_PREFIX@/etc/mediamtx.yml",
++	"@TERMUX_PREFIX@/etc/mediamtx/mediamtx.yml",
+ }
+ 
+ func currentDefaultConfPaths() []string {

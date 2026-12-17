@@ -1,0 +1,25 @@
+--- a/Makefile
++++ b/Makefile
+@@ -162,10 +162,10 @@ EXTRA_UNINSTALL     =
+ #### Installation options.
+ DESTDIR =
+ INSTALL = install
+-PREFIX = /usr/local
+-SBINDIR = $(PREFIX)/sbin
++PREFIX ?= /usr/local
++SBINDIR = $(PREFIX)/bin
+ MANDIR = $(PREFIX)/share/man
+-DOCDIR = $(PREFIX)/doc/haproxy
++DOCDIR = $(PREFIX)/share/doc/haproxy
+ 
+ #### TARGET system
+ # Use TARGET=<target_name> to optimize for a specific target OS among the
+@@ -199,7 +199,7 @@ endif
+ # CROSS_TOOLCHAIN is an optional prefix for the target's tools, e.g.
+ # CROSS_TOOLCHAIN=arm-linux-gnueabi- for arm-linux-gnueabi-gcc, -nm, etc.
+ CROSS_TOOLCHAIN =
+-CC = $(if $(CROSS_TOOLCHAIN),$(CROSS_TOOLCHAIN)gcc,cc)
++CC ?= $(if $(CROSS_TOOLCHAIN),$(CROSS_TOOLCHAIN)gcc,cc)
+ LD = $(CC)
+ NM = $(CROSS_TOOLCHAIN)nm
+ OBJCOPY = $(CROSS_TOOLCHAIN)objcopy

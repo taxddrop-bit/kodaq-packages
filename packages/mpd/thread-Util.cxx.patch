@@ -1,0 +1,29 @@
+--- a/src/thread/Util.cxx
++++ b/src/thread/Util.cxx
+@@ -14,7 +14,7 @@
+ 
+ #ifdef __linux__
+ 
+-#ifndef ANDROID
++#if !defined(ANDROID) && !defined(TERMUX)
+ 
+ static int
+ linux_ioprio_set(int which, int who, int ioprio) noexcept
+@@ -34,7 +34,7 @@ ioprio_set_idle() noexcept
+ 	linux_ioprio_set(_IOPRIO_WHO_PROCESS, 0, _IOPRIO_IDLE);
+ }
+ 
+-#endif /* !ANDROID */
++#endif /* !ANDROID && !TERMUX */
+ 
+ /**
+  * Wrapper for the "sched_setscheduler" system call.  We don't use the
+@@ -59,7 +59,7 @@ SetThreadIdlePriority() noexcept
+ 	linux_sched_setscheduler(0, SCHED_IDLE, &sched_param);
+ #endif
+ 
+-#ifndef ANDROID
++#if !defined(ANDROID) && !defined(TERMUX)
+ 	/* this system call is forbidden via seccomp on Android 8 and
+ 	   leads to crash (SIGSYS) */
+ 	ioprio_set_idle();

@@ -1,0 +1,14 @@
+--- a/Makefile.in
++++ b/Makefile.in
+@@ -694,9 +694,9 @@ src/$(DEPDIR)/$(am__dirstamp):
+ 	@: >>src/$(DEPDIR)/$(am__dirstamp)
+ src/bin2c.$(OBJEXT): src/$(am__dirstamp) src/$(DEPDIR)/$(am__dirstamp)
+ 
+-bin2c$(EXEEXT): $(bin2c_OBJECTS) $(bin2c_DEPENDENCIES) $(EXTRA_bin2c_DEPENDENCIES) 
++bin2c$(EXEEXT): $(bin2c_SOURCES)
+ 	$(AM_JOBSERVER)@rm -f bin2c$(EXEEXT)
+-	$(AM_JOBSERVER)$(AM_V_CCLD)$(LINK) $(bin2c_OBJECTS) $(bin2c_LDADD) $(LIBS)
++	$(AM_JOBSERVER)$(AM_V_CCLD)gcc $(bin2c_SOURCES) -o bin2c
+ src/anonymize.$(OBJEXT): src/$(am__dirstamp) \
+ 	src/$(DEPDIR)/$(am__dirstamp)
+ src/base64.$(OBJEXT): src/$(am__dirstamp) \

@@ -1,0 +1,11 @@
+--- a/src/vimtutor
++++ b/src/vimtutor
+@@ -159,7 +159,7 @@ done
+ 
+ 
+ # We need a temp file for the copy.  First try using a standard command.
+-tmp="${TMPDIR-/tmp}"
++tmp="${TMPDIR-@TERMUX_PREFIX@/tmp}"
+ # shellcheck disable=SC2186
+ TUTORCOPY=$(mktemp "$tmp/tutorXXXXXX" || tempfile -p tutor || echo none)
+ 

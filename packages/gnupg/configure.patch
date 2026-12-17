@@ -1,0 +1,27 @@
+--- a/configure
++++ b/configure
+@@ -9250,8 +9250,8 @@ fi
+    { $as_echo "$as_me:${as_lineno-$LINENO}: checking libusb include dir" >&5
+ $as_echo_n "checking libusb include dir... " >&6; }
+    usb_incdir_found="no"
+-   for _incdir in "" "/usr/include/libusb-1.0" \
+-       "/usr/local/include/libusb-1.0" "/usr/pkg/include/libusb-1.0"; do
++   for _incdir in "" "@TERMUX_PREFIX@/include/libusb-1.0" \
++       "@TERMUX_PREFIX@/local/include/libusb-1.0" "@TERMUX_PREFIX@/pkg/include/libusb-1.0"; do
+      _libusb_save_cppflags=$CPPFLAGS
+      if test -n "${_incdir}"; then
+        CPPFLAGS="-I${_incdir} ${CPPFLAGS}"
+@@ -14987,13 +14987,6 @@ done
+ esac
+ 
+ 
+-if test "$have_android_system" = yes; then
+-   # On Android ttyname is a stub but prints an error message.
+-
+-$as_echo "#define HAVE_BROKEN_TTYNAME 1" >>confdefs.h
+-
+-fi
+-
+ ac_fn_c_check_type "$LINENO" "struct sigaction" "ac_cv_type_struct_sigaction" "#include <signal.h>
+ "
+ if test "x$ac_cv_type_struct_sigaction" = xyes; then :

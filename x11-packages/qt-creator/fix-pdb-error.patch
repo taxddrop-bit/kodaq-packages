@@ -1,0 +1,22 @@
+--- a/src/plugins/projectexplorer/runcontrol.h
++++ b/src/plugins/projectexplorer/runcontrol.h
+@@ -195,7 +195,18 @@ public:
+     const Utils::BaseAspect::Data *aspectData(Utils::Id instanceId) const;
+     const Utils::BaseAspect::Data *aspectData(Utils::BaseAspect::Data::ClassId classId) const;
+     template <typename T> const typename T::Data *aspectData() const {
+-        return dynamic_cast<const typename T::Data *>(aspectData(&T::staticMetaObject));
++	
++        const auto *baseData = aspectData(&T::staticMetaObject);
++
++        if (const auto *result = dynamic_cast<const typename T::Data *>(baseData)) {
++            return result;
++        }
++
++        if (baseData) {
++            return static_cast<const typename T::Data *>(baseData);
++        }
++
++        return nullptr;
+     }
+ 
+     QString buildKey() const;

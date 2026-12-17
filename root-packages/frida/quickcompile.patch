@@ -1,0 +1,66 @@
+--- a/subprojects/frida-gum/bindings/gumjs/generate-runtime.py
++++ b/subprojects/frida-gum/bindings/gumjs/generate-runtime.py
+@@ -29,7 +29,7 @@ def main(argv):
+             output_dir,
+             priv_dir,
+             input_dir,
+-            quickcompile,
++            'quickcompile',
+             backends,
+         )
+     except Exception as e:
+@@ -63,7 +63,7 @@ def generate_runtime(
+             priv_dir,
+             input_dir,
+             [s for s in js_sources if s.component is None or s.component == "quickjs"],
+-            quickcompile,
++            'quickcompile',
+         )
+ 
+     if "v8" in backends:
+--- a/subprojects/frida-gum/bindings/gumjs/meson.build
++++ b/subprojects/frida-gum/bindings/gumjs/meson.build
+@@ -61,10 +61,6 @@ if quickjs_dep.found()
+     gumjs_sources += 'gumquickdatabase.c'
+   endif
+ 
+-  quickcompile = executable('quickcompile', 'gumquickcompile.c',
+-    dependencies: [quickjs_dep_native, gio_dep_native],
+-    native: true,
+-  )
+ else
+   quickcompile = ''
+ endif
+@@ -219,7 +215,7 @@ gumjs_runtime = custom_target('gumjs-runtime',
+     meson.current_build_dir(),
+     '@PRIVATE_DIR@',
+     meson.current_source_dir(),
+-    quickcompile,
++    'quickcompile',
+     ','.join(backends),
+     '@INPUT@',
+   ],
+--- a/subprojects/frida-gum/meson.build
++++ b/subprojects/frida-gum/meson.build
+@@ -414,13 +414,6 @@ frida_glib_probe = '''
+ void * _frida_detect_glib_fork (void) { return (void *) g_thread_set_callbacks; }
+ '''
+ 
+-glib_dep_native = dependency('glib-2.0', version: glib_version_req, native: true, default_options: glib_options)
+-native_cc = meson.get_compiler('c', native: true)
+-if glib_dep_native.type_name() == 'internal' or native_cc.compiles(frida_glib_probe, dependencies: [glib_dep_native], name: 'Frida GLib fork (native)')
+-  add_project_arguments('-DHAVE_FRIDA_GLIB=1', language: languages, native: true)
+-endif
+-gio_dep_native = dependency('gio-2.0', native: true)
+-
+ capstone_options = [
+   'default_library=static',
+   'profile=' + (diet ? 'tiny' : 'full'),
+@@ -694,7 +687,6 @@ if have_gumjs
+   cdata.set('HAVE_QUICKJS', quickjs_dep.found())
+   if quickjs_dep.found()
+     gumjs_extra_requires += 'quickjs'
+-    quickjs_dep_native = dependency('quickjs', native: true, default_options: quickjs_options)
+   endif
+ 
+   v8_dep = dependency('v8-15.7',

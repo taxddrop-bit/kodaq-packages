@@ -1,0 +1,35 @@
+Prevents:
+[menu@cinnamon.org]: Requiring AccountsService, version none: Typelib file for namespace 'AccountsService' (any version) not found
+and start menu failing to load
+
+--- a/files/usr/share/cinnamon/applets/menu@cinnamon.org/applet.js
++++ b/files/usr/share/cinnamon/applets/menu@cinnamon.org/applet.js
+@@ -12,7 +12,6 @@ const Gtk = imports.gi.Gtk;
+ const Atk = imports.gi.Atk;
+ const Gio = imports.gi.Gio;
+ const XApp = imports.gi.XApp;
+-const AccountsService = imports.gi.AccountsService;
+ const GnomeSession = imports.misc.gnomeSession;
+ const FileUtils = imports.misc.fileUtils;
+ const Util = imports.misc.util;
+@@ -2604,7 +2603,7 @@ class CinnamonMenuApplet extends Applet.TextIconApplet {
+             reactive: false
+         });
+ 
+-        let user = AccountsService.UserManager.get_default().get_user(GLib.get_user_name());
++        let user = null;
+         this.userIcon = new UserWidget.UserWidget(user, Clutter.Orientation.VERTICAL, { hideDefaultImage: true });
+         this.userIcon.set_reactive(true);
+         this.userIcon.track_hover = true;
+--- a/js/ui/userWidget.js
++++ b/js/ui/userWidget.js
+@@ -165,6 +165,9 @@ class UserWidget extends St.BoxLayout {
+         this._label.y_align = Clutter.ActorAlign.CENTER;
+         this.add_child(this._label);
+ 
++        if (!this._user)
++            return
++
+         this._userLoadedId = this._user.connect('notify::is-loaded', this._updateUser.bind(this));
+         this._userChangedId = this._user.connect('changed', this._updateUser.bind(this));
+ 

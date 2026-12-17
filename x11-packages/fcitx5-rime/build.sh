@@ -1,0 +1,11 @@
+TERMUX_PKG_HOMEPAGE="https://github.com/fcitx/fcitx5-rime"
+TERMUX_PKG_DESCRIPTION="RIME support for Fcitx5"
+TERMUX_PKG_LICENSE="LGPL-2.1"
+TERMUX_PKG_MAINTAINER="@termux"
+TERMUX_PKG_VERSION="5.1.17"
+TERMUX_PKG_SRCURL="https://github.com/fcitx/fcitx5-rime/archive/refs/tags/${TERMUX_PKG_VERSION}.tar.gz"
+TERMUX_PKG_SHA256=79ba2e606e0d2ef5ed4f39c73d39631df68b6e7b7be4bcfe4b40c3be96f37a4c
+TERMUX_PKG_AUTO_UPDATE=true
+TERMUX_PKG_UPDATE_TAG_TYPE="newest-tag"
+TERMUX_PKG_DEPENDS="fcitx5, libc++, librime"
+TERMUX_PKG_BUILD_DEPENDS="extra-cmake-modules"

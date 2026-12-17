@@ -1,0 +1,22 @@
+--- a/list.go
++++ b/list.go
+@@ -48,7 +48,7 @@ var listCommand = &cli.Command{
+ 	ArgsUsage: `
+ 
+ Where the given root is specified via the global option "--root"
+-(default: "/run/runc").
++(default: "@TERMUX_PREFIX@/tmp/runc").
+ 
+ EXAMPLE 1:
+ To list containers created via the default "--root":
+--- a/main.go
++++ b/main.go
+@@ -95,7 +95,7 @@ func main() {
+ 
+ 	cli.VersionPrinter = printVersion
+ 
+-	root := "/run/runc"
++	root := "@TERMUX_PREFIX@/tmp/runc"
+ 	xdgDirUsed := false
+ 	xdgRuntimeDir := os.Getenv("XDG_RUNTIME_DIR")
+ 	if xdgRuntimeDir != "" && shouldHonorXDGRuntimeDir() {
