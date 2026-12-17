@@ -71,10 +71,11 @@ jobs:
         run: |
           set -euo pipefail
           TAG="bootstrap-latest"
-          if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" out/bootstrap-aarch64.zip out/bootstrap-aarch64.zip.sha256 --clobber
+          if gh release view "$TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$TAG" -R "$GITHUB_REPOSITORY" out/bootstrap-aarch64.zip out/bootstrap-aarch64.zip.sha256 --clobber
           else
-            gh release create "$TAG" out/bootstrap-aarch64.zip out/bootstrap-aarch64.zip.sha256 \
+            gh release create "$TAG" -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+              out/bootstrap-aarch64.zip out/bootstrap-aarch64.zip.sha256 \
               --title "Kodaq Bootstrap ARM64" \
               --notes "Bootstrap mínimo com o gerenciador pkg (ARM64) compilado com NDK."
           fi
