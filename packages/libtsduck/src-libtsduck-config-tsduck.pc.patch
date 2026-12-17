@@ -1,9 +1,0 @@
---- a/src/libtsduck/config/tsduck.pc
-+++ b/src/libtsduck/config/tsduck.pc
-@@ -9,5 +9,5 @@ Version: {{VERSION}}
- Requires: tscore, libpcsclite, libcrypto
- Requires.private: libcurl, zlib, srt, librist, libedit, libusb-1.0
- Libs: -L${libdir} -ltsduck
--Libs.private: -lprocstat -lkvm -lpthread -lrt -latomic -ldl -lm -lstdc++
-+Libs.private: -ldl -lm -lc++_shared
- Cflags: -I${prefix}/include/tsduck {{STDCPP}}

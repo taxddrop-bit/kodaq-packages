@@ -1,0 +1,57 @@
+name: Bibliotecas Android ARM64
+on:
+  schedule:
+    - cron: '0 6 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['recipes/**', 'scripts/**', '.github/workflows/libraries.yml']
+permissions:
+  contents: read
+concurrency:
+  group: android-arm64
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - id: versions
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/versions.py
+      - if: steps.versions.outputs.build == 'yes'
+        run: python3 scripts/build.py
+      - if: steps.versions.outputs.build == 'yes'
+        uses: actions/upload-artifact@v4
+        with:
+          name: sdk
+          path: out/
+          if-no-files-found: error
+    outputs:
+      build: ${{ steps.versions.outputs.build }}
+  publish:
+    needs: build
+    if: needs.build.outputs.build == 'yes'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: sdk
+          path: out
+      - name: Assinar o índice e publicar
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SIGNING_KEY: ${{ secrets.KODAQ_INDEX_RSA }}
+        run: |
+          set -euo pipefail
+          cd out
+          test -n "$SIGNING_KEY"
+          openssl dgst -sha256 -sign <(printf '%s\n' "$SIGNING_KEY") -out index.sig index.json
+          unset SIGNING_KEY
+          gh release create "arm64-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest --title "Kodaq ARM64 • ${GITHUB_RUN_NUMBER}" --notes-file versions.txt index.json index.sig *.zip
