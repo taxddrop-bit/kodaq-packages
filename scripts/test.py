@@ -35,9 +35,26 @@ subprocess.run(['sudo','chown','-R','1000:1000',str(usr)],check=True)
 import shutil,sys
 (cases/'kodaq-py').mkdir(exist_ok=True)
 shutil.copy('bootstrap/sitecustomize.py',cases/'kodaq-py')
+# Só no teste: o contêiner não tem ro.build.version.sdk, o Python lê API 0 e o pip
+# recusa todo wheel Android. No celular a propriedade existe.
+with open(cases/'kodaq-py/sitecustomize.py','a') as f:
+    f.write('''
+import platform
+_android_ver=platform.android_ver
+def _android_ver_teste(*a,**k):
+    r=_android_ver(*a,**k)
+    return r if r.api_level>=26 else r._replace(api_level=26)
+platform.android_ver=_android_ver_teste
+''')
 subprocess.run([sys.executable,'-m','pip','download','-q','-d',str(cases/'wheels'),'--only-binary=:all:',
     '--platform','android_24_arm64_v8a','--platform','android_21_arm64_v8a','--python-version','3.14','--implementation','cp','--abi','cp314',
     '--extra-index-url','https://pypi.flet.dev','flask','requests','numpy','scipy','pillow','soundfile','pandas','matplotlib'],check=True)
 subprocess.run(['bash','scripts/android-rootfs.sh'],check=True)
-subprocess.run(['docker','run','--rm','--user','1000:1000','-w',f'{PREFIX}/tmp','-v',f'{usr}:{PREFIX}','-v',f'{cases}:/tests',
-    'kodaq-android',f'{PREFIX}/bin/bash','/tests/all.sh'],check=True)
+run=subprocess.Popen(['docker','run','--rm','--user','1000:1000','-w',f'{PREFIX}/tmp','-v',f'{usr}:{PREFIX}','-v',f'{cases}:/tests',
+    'kodaq-android',f'{PREFIX}/bin/bash','/tests/all.sh'],stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True,errors='replace')
+failed=[]
+for line in run.stdout:
+    if '/linkerconfig/ld.config.txt' in line or 'getcwd: cannot access' in line:continue
+    if 'teste falhou: ' in line:failed.append(line.split('teste falhou: ')[1].strip())
+    print(line,end='',flush=True)
+if run.wait():sys.exit('Falharam: '+(' '.join(failed) or 'o contêiner não rodou'))
