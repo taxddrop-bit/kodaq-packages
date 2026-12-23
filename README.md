@@ -16,6 +16,8 @@ A instalação de libpng inclui zlib. Outras receitas disponíveis são LZ4 e Zs
 
 No terminal do Kodaq, `kodaq install python lua` instala os interpretadores. `pkg` e `apt` são atalhos.
 
+Para portar um projeto CMake ou configure: `python3 scripts/port.py dono/repo`, depois commit e push.
+
 ## Arquivos
 
 - recipes/arm64.json especifica origem, padrão de versão, arquivos, licenças e dependências em ordem de construção.

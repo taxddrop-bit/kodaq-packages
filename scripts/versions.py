@@ -6,6 +6,9 @@ def api(path):
 recipes=json.loads(Path('recipes/arm64.json').read_text())
 plan={}
 for name,r in recipes.items():
+    if 'version' in r:
+        plan[name]=dict(tag=r['version'],commit='',url=r.get('url','').format(v=r['version']))
+        continue
     for page in range(1,6):
         tags=api(f"repos/{r['repo']}/tags?per_page=100&page={page}")
         if not tags: break
@@ -15,11 +18,12 @@ for name,r in recipes.items():
             sha=t['commit']['sha']
             if not re.fullmatch('[0-9a-f]{40}',sha):raise ValueError(sha)
             plan[name]=dict(tag=t['name'],commit=sha)
+            if 'url' in r:plan[name]['url']=r['url'].format(tag=t['name'],v=t['name'].split('-')[-1].lstrip('v'))
             break
     if name not in plan:raise RuntimeError('Sem tag estável para '+name)
 print(plan,flush=True)
 digest=hashlib.sha256(json.dumps(plan,sort_keys=True).encode())
-for f in ['recipes/arm64.json','scripts/build.py','scripts/versions.py','catalog.der','.github/workflows/libraries.yml']:
+for f in ['recipes/arm64.json','scripts/build.py','scripts/ports.py','scripts/versions.py','catalog.der','.github/workflows/libraries.yml']:
     digest.update(Path(f).read_bytes())
 fingerprint=digest.hexdigest()
 Path('work').mkdir(exist_ok=True)
