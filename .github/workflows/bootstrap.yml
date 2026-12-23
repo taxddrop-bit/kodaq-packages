@@ -1,4 +1,5 @@
 name: Bootstrap ARM64
+run-name: "Bootstrap ARM64 · shell inicial do app"
 
 on:
   workflow_dispatch:

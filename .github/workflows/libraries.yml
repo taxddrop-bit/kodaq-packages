@@ -1,8 +1,14 @@
-name: Bibliotecas Android ARM64
+name: Pacotes Kodaq ARM64
+run-name: "Pacotes ARM64 · ${{ github.event_name == 'schedule' && 'busca de versões novas' || (github.event_name == 'workflow_dispatch' && 'execução manual' || 'atualização das receitas') }}"
 on:
   schedule:
     - cron: '0 6 * * *'
   workflow_dispatch:
+    inputs:
+      forcar:
+        description: Recompilar todos os pacotes
+        type: boolean
+        default: false
   push:
     branches: [main]
     paths: ['pacotes/**', 'scripts/**', 'kpm/**', 'bootstrap/**', '.github/workflows/libraries.yml']
@@ -13,6 +19,9 @@ concurrency:
   cancel-in-progress: false
 jobs:
   plan:
+    name: Procurar versões novas
+    permissions:
+      contents: write
     runs-on: ubuntu-latest
     timeout-minutes: 15
     outputs:
@@ -29,6 +38,7 @@ jobs:
       - id: versions
         env:
           GH_TOKEN: ${{ github.token }}
+          FORCAR: ${{ inputs.forcar }}
         run: python3 scripts/versions.py
       - uses: actions/upload-artifact@v4
         with:
@@ -36,8 +46,10 @@ jobs:
           path: work/plan.json
   build:
     needs: plan
-    if: needs.plan.outputs.build == 'yes'
-    name: ${{ matrix.pacote }}
+    if: needs.plan.outputs.build == 'yes' && needs.plan.outputs.matrix != '[]'
+    name: Compilar ${{ matrix.pacote }}
+    permissions:
+      contents: write
     runs-on: ubuntu-latest
     timeout-minutes: 45
     strategy:
@@ -60,12 +72,16 @@ jobs:
           name: plan
           path: work
       - run: python3 scripts/build.py "${{ matrix.pacote }}"
-      - uses: actions/upload-artifact@v4
-        with:
-          name: pkg-${{ matrix.pacote }}
-          path: out/
-          if-no-files-found: error
+      - name: Guardar o resultado
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PACOTE: ${{ matrix.pacote }}
+        run: |
+          key=$(python3 -c 'import json,os;print(json.load(open("work/plan.json"))["keys"][os.environ["PACOTE"]])')
+          tar -cf "$PACOTE-$key.tar" -C out .
+          gh release upload builds "$PACOTE-$key.tar" --clobber -R "$GITHUB_REPOSITORY"
   merge:
+    name: Juntar pacotes
     needs: [plan, build]
     if: ${{ !cancelled() && needs.plan.outputs.build == 'yes' }}
     runs-on: ubuntu-latest
@@ -78,10 +94,6 @@ jobs:
         with:
           name: plan
           path: work
-      - uses: actions/download-artifact@v4
-        with:
-          pattern: pkg-*
-          path: parts
       - env:
           GH_TOKEN: ${{ github.token }}
         run: python3 scripts/merge.py
@@ -90,6 +102,7 @@ jobs:
           name: sdk
           path: out/
   test:
+    name: Testar no Android ARM64
     needs: merge
     if: ${{ !cancelled() && needs.merge.result == 'success' }}
     runs-on: ubuntu-24.04-arm
@@ -105,6 +118,7 @@ jobs:
       - run: python3 -c 'import yaml' || sudo apt-get install -y python3-yaml
       - run: python3 scripts/test.py
   publish:
+    name: Publicar
     needs: [merge, test]
     if: ${{ !cancelled() && needs.test.result == 'success' }}
     runs-on: ubuntu-latest

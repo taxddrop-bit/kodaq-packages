@@ -25,7 +25,8 @@ mkdir -p "$HOME"
 all_=['set -u','fail=0']
 specs={n:r for n,r in recipes.load().items() if 'test' in r and n in index['packages']}
 for name,s in specs.items():
-    (cases/(name+'.sh')).write_text(env+'set -e\nd="$TMPDIR/t-'+name+'"; rm -rf "$d"; mkdir -p "$d"; cd "$d"\n'+s['test'])
+    (cases/(name+'.sh')).write_text(env+f'exec {PREFIX}/bin/bash /tests/{name}.body\n')
+    (cases/(name+'.body')).write_text('set -e\nd="$TMPDIR/t-'+name+'"; rm -rf "$d"; mkdir -p "$d"; cd "$d"\n'+s['test'])
     all_.append(f'if {PREFIX}/bin/bash /tests/{name}.sh; then echo "OK {name}"; else echo "::error::teste falhou: {name}"; fail=1; fi')
 (cases/'all.sh').write_text('\n'.join(all_+['exit $fail'])+'\n')
 (usr/'tmp').mkdir(exist_ok=True)

@@ -5,6 +5,10 @@ import recipes
 out=Path('out');out.mkdir(exist_ok=True)
 plan=json.loads(Path('work/plan.json').read_text())
 packages={};versions={};done=set()
+for name,k in plan['keys'].items():
+    dest=Path('parts')/name;dest.mkdir(parents=True,exist_ok=True)
+    if subprocess.run(['gh','release','download','builds','-p',f'{name}-{k}.tar','-D',str(dest),'--clobber']).returncode==0:
+        subprocess.run(['tar','-xf',str(dest/f'{name}-{k}.tar'),'-C',str(dest)],check=True)
 for part in sorted(Path('parts').glob('*/part.json')):
     d=json.loads(part.read_text());done.add(d['target'])
     for name,p in d['packages'].items():
