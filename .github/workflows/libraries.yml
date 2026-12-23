@@ -96,7 +96,9 @@ jobs:
           path: work
       - env:
           GH_TOKEN: ${{ github.token }}
-        run: python3 scripts/merge.py
+        run: |
+          sudo apt-get install -y -qq librsvg2-bin
+          python3 scripts/merge.py
       - uses: actions/upload-artifact@v4
         with:
           name: sdk
@@ -139,4 +141,4 @@ jobs:
           test -n "$SIGNING_KEY"
           openssl dgst -sha256 -sign <(printf '%s\n' "$SIGNING_KEY") -out index.sig index.json
           unset SIGNING_KEY
-          gh release create "arm64-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest --title "Kodaq ARM64 • ${GITHUB_RUN_NUMBER}" --notes-file versions.txt index.json index.sig *.zip
+          gh release create "arm64-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest --title "Kodaq ARM64 • ${GITHUB_RUN_NUMBER}" --notes-file versions.txt index.json index.sig *.zip $(ls logo-*.png 2>/dev/null || true)

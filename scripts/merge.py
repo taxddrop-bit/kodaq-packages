@@ -25,6 +25,25 @@ if failed and subprocess.run(['gh','release','download','-p','index.json','-D',s
         subprocess.run(['gh','release','download',old['tag'],'-p',file,'-D',str(out),'--clobber'],check=True)
         packages[name]=p;versions[name]=f"{name} {p['version']} (anterior)"
 for n in failed:print('::warning::falhou:',n)
+tag='arm64-'+os.environ['GITHUB_RUN_ID']+'-'+os.environ['GITHUB_RUN_ATTEMPT']
+# Logo oficial da própria ferramenta (devicon), convertido para PNG. Sem logo oficial, o app mostra a letra.
+ICONS={'python':'python','nodejs-lts':'nodejs','npm':'npm','rust':'rust','rust-std-aarch64-linux-android':'rust','golang':'go',
+    'ruby':'ruby','php':'php','perl':'perl','lua':'lua','git':'git','cmake':'cmake','bash':'bash','sqlite':'sqlite','libsqlite':'sqlite',
+    'clang':'c','llvm':'llvm','libllvm':'llvm','ffmpeg':'ffmpeg','glib':'gtk'}
+made={}
+def logo(name,tag):
+    icon=ICONS.get(name)
+    if not icon:return ''
+    if icon not in made:
+        made[icon]=''
+        for kind in ('original','original-wordmark','plain'):
+            svg=Path('work')/(icon+'.svg')
+            url=f'https://cdn.jsdelivr.net/gh/devicons/devicon@v2.16.0/icons/{icon}/{icon}-{kind}.svg'
+            if subprocess.run(['curl','-fsSL',url,'-o',str(svg)]).returncode:continue
+            if subprocess.run(['rsvg-convert','-w','96','-h','96','-a',str(svg),'-o',str(out/f'logo-{icon}.png')]).returncode==0:
+                made[icon]=f"https://github.com/{os.environ['GITHUB_REPOSITORY']}/releases/download/{tag}/logo-{icon}.png"
+                break
+    return made[icon]
 # Descrição e logo vêm da origem de cada pacote; nada é escrito à mão.
 specs=recipes.load()
 for name,p in packages.items():
@@ -35,11 +54,8 @@ for name,p in packages.items():
         r=subprocess.run(['gh','api','repos/'+repo],capture_output=True,text=True)
         if not r.returncode:text=json.loads(r.stdout).get('description') or text
         home='https://github.com/'+repo
-    part=home.split('github.com/')
-    p['description']=text;p['homepage']=home
-    p['logo']='https://github.com/'+part[1].split('/')[0]+'.png?size=96' if len(part)>1 else ''
+    p['logo']=logo(name,tag)
 if not done:raise SystemExit('Nenhum pacote compilou')
-tag='arm64-'+os.environ['GITHUB_RUN_ID']+'-'+os.environ['GITHUB_RUN_ATTEMPT']
 # Sem impressão digital se algo falhou, para o próximo agendamento tentar de novo.
 mark='falharam: '+' '.join(failed) if failed else plan['fingerprint']
 (out/'index.json').write_text(json.dumps(dict(schema=1,abi='arm64-v8a',tag=tag,fingerprint=plan['fingerprint'],packages=packages),sort_keys=True,indent=2)+'\n')
