@@ -6,5 +6,6 @@ test: |
   printf '#include <iostream>\nint main(){std::cout<<"ok\\n";}\n' > b.cpp
   clang++ b.cpp -o b && ./b | grep -qx ok
   printf '#include <Python.h>\nstatic struct PyModuleDef m={PyModuleDef_HEAD_INIT,"ext",0,-1,0};\nPyMODINIT_FUNC PyInit_ext(void){return PyModule_Create(&m);}\n' > ext.c
+  echo "CC=[$CC]"; ls -l $PREFIX/bin/clang; grep -n CC= $PREFIX/etc/bash.bashrc || echo 'bashrc sem CC'
   $CC -shared -fPIC -I"$(python3 -c 'import sysconfig;print(sysconfig.get_path("include"))')" ext.c -o ext.so -L$PREFIX/lib -lpython3.14
   python3 -c 'import ext'

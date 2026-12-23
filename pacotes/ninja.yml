@@ -1,5 +1,6 @@
 name: "ninja"
 prebuilt: "ninja"
+deps: ["dash"]
 test: |
   printf 'rule e\n  command = echo ok > $out\nbuild out: e\n' > build.ninja
   ninja && grep -qx ok out

@@ -1,0 +1,4 @@
+name: "coreutils"
+prebuilt: "coreutils"
+test: |
+  $PREFIX/bin/env true

@@ -26,11 +26,13 @@ def plan():
     pkgs=catalog();out={}
     roots={s['prebuilt'] for s in recipes.load().values() if 'prebuilt' in s}
     provides={p.split('(')[0].strip():n for n,d in pkgs.items() for p in d.get('Provides','').split(',') if p.strip()}
+    # deps: do .yml = o que o pacote usa em execução e o .deb não declara (sh, env).
+    extra={s['prebuilt']:s.get('deps',[]) for s in recipes.load().values() if 'prebuilt' in s}
     def visit(name,stack):
         if public(name) in out:return
         if name not in pkgs:raise RuntimeError('Pacote inexistente: '+name)
         stack=stack|{name};deps=[]
-        for group in pkgs[name].get('Depends','').split(','):
+        for group in pkgs[name].get('Depends','').split(',')+extra.get(name,[]):
             alts=[a.split('(')[0].strip().split(':')[0] for a in group.split('|') if a.strip()]
             if not alts:continue
             dep=next((a for a in alts if a in roots),alts[0])
@@ -65,6 +67,7 @@ def build(name,info,work):
             links.append((public(target) if 'kodaq' in name else target)+'\u2190./'+out_rel)
         elif f.is_file():
             if str(rel).startswith(('share/man/','share/doc/','share/info/')):continue
+            if str(rel)=='etc/bash.bashrc':continue  # pertence ao kodaq-cli
             # O carregador não precisa dos testes nem dos cabeçalhos.
             if name=='kodaq-exec' and str(rel).startswith(('include/','libexec/')):continue
             dest=stage/out_rel;dest.parent.mkdir(parents=True,exist_ok=True)

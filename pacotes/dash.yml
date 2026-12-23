@@ -1,0 +1,4 @@
+name: "dash"
+prebuilt: "dash"
+test: |
+  sh -c 'echo ok' | grep -qx ok

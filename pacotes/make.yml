@@ -1,5 +1,6 @@
 name: "make"
 prebuilt: "make"
+deps: ["dash"]
 test: |
   printf 'all:\n\t@echo ok\n' > Makefile
   make | grep -qx ok
