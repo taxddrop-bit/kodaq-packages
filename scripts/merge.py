@@ -25,6 +25,19 @@ if failed and subprocess.run(['gh','release','download','-p','index.json','-D',s
         subprocess.run(['gh','release','download',old['tag'],'-p',file,'-D',str(out),'--clobber'],check=True)
         packages[name]=p;versions[name]=f"{name} {p['version']} (anterior)"
 for n in failed:print('::warning::falhou:',n)
+# Descrição e logo vêm da origem de cada pacote; nada é escrito à mão.
+specs=recipes.load()
+for name,p in packages.items():
+    info=plan['prebuilt'].get(name,{})
+    text=info.get('description','');home=info.get('homepage','')
+    repo=specs.get(name,{}).get('repo','')
+    if repo:
+        r=subprocess.run(['gh','api','repos/'+repo],capture_output=True,text=True)
+        if not r.returncode:text=json.loads(r.stdout).get('description') or text
+        home='https://github.com/'+repo
+    part=home.split('github.com/')
+    p['description']=text;p['homepage']=home
+    p['logo']='https://github.com/'+part[1].split('/')[0]+'.png?size=96' if len(part)>1 else ''
 if not done:raise SystemExit('Nenhum pacote compilou')
 tag='arm64-'+os.environ['GITHUB_RUN_ID']+'-'+os.environ['GITHUB_RUN_ATTEMPT']
 # Sem impressão digital se algo falhou, para o próximo agendamento tentar de novo.

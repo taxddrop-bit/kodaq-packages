@@ -42,7 +42,8 @@ def plan():
                 visit(dep,stack)
             deps.append(public(dep))
         p=pkgs[name]
-        out[public(name)]=dict(version=p['Version'],file=p['Filename'],sha256=p['SHA256'],deps=deps)
+        out[public(name)]=dict(version=p['Version'],file=p['Filename'],sha256=p['SHA256'],deps=deps,
+            description=p.get('Description',''),homepage=p.get('Homepage',''))
     for n in sorted(roots):visit(n,set())
     return out
 

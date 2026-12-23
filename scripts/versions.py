@@ -42,7 +42,7 @@ def key(name,r):
         data+=[(n,plan.get(n)) for n in sorted(closure(name,lambda n:specs[n].get('needs',[]),set()))]
     return hashlib.sha256(json.dumps(data,sort_keys=True).encode()).hexdigest()[:16]
 keys={n:key(n,r) for n,r in specs.items()}
-fingerprint=hashlib.sha256(json.dumps(keys,sort_keys=True).encode()).hexdigest()
+fingerprint=hashlib.sha256(json.dumps(keys,sort_keys=True).encode()+Path('scripts/merge.py').read_bytes()).hexdigest()
 Path('work').mkdir(exist_ok=True)
 Path('work/plan.json').write_text(json.dumps(dict(plan=plan,prebuilt=ready,keys=keys,fingerprint=fingerprint)))
 if os.getenv('GITHUB_OUTPUT'):
