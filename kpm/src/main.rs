@@ -13,7 +13,7 @@ use std::{
 
 type Result<T> = std::result::Result<T, Box<dyn Error>>;
 const REPO: &str = "https://github.com/taxddrop-bit/kodaq-packages/releases";
-const LIMIT: u64 = 128 * 1024 * 1024;
+const LIMIT: u64 = 1024 * 1024 * 1024;
 const PUBKEY: &[u8] = include_bytes!("../../catalog.der");
 
 fn prefix() -> Result<PathBuf> {
@@ -88,7 +88,7 @@ fn valid(name: &str) -> bool {
         && name.len() < 100
         && name
             .bytes()
-            .all(|c| c.is_ascii_alphanumeric() || c == b'-' || c == b'_' || c == b'.')
+            .all(|c| c.is_ascii_alphanumeric() || c == b'-' || c == b'_' || c == b'.' || c == b'+')
 }
 
 fn validate_rel(path: &Path) -> Result<()> {
@@ -149,7 +149,7 @@ fn resolve(
         return Ok(());
     }
     if !stack.insert(name.into()) {
-        return Err("Dependências circulares".into());
+        return Ok(()); // ciclo: já está na fila
     }
     for dep in index["packages"][name]["deps"]
         .as_array()
@@ -321,7 +321,11 @@ fn install_one(pfx: &Path, db: &Path, index: &Value, name: &str) -> Result<()> {
         }
     }
 
-    let bytes = fetch(&format!("download/{tag}/{name}-arm64.zip"))?;
+    let file = package["file"].as_str().map(str::to_owned).unwrap_or_else(|| format!("{name}-arm64.zip"));
+    if !valid(&file) {
+        return Err("Nome de arquivo inválido".into());
+    }
+    let bytes = fetch(&format!("download/{tag}/{file}"))?;
     println!("Extraindo {name}...");
     let stage = db.join(format!(".stage-{name}"));
     let files = match stage_extract(&bytes, &stage, hash) {
@@ -438,6 +442,9 @@ fn run() -> Result<()> {
         let pkgs: Vec<&str> = rest.iter().filter(|a| *a != "--force").map(String::as_str).collect();
         if pkgs.is_empty() {
             return Err("Use kodaq uninstall PACOTE".into());
+        }
+        if pkgs.contains(&"kodaq-cli") {
+            return Err("kodaq-cli é o próprio gerenciador e não pode ser removido".into());
         }
         for name in pkgs {
             remove_one(&pfx, &db, name, force)?;

@@ -1,0 +1,3 @@
+name: ffmpeg
+test: |
+  ffmpeg -hide_banner -loglevel error -f lavfi -i sine=duration=1 out.mp3 && test -s out.mp3

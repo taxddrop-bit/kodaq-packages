@@ -18,6 +18,16 @@ No terminal do Kodaq, `kodaq install python lua` instala os interpretadores. `pk
 
 Para portar um projeto CMake ou configure: `python3 scripts/port.py dono/repo`, depois commit e push.
 
+## Pacotes prontos (clang, cmake, make, ninja, git, Node.js, ffmpeg)
+
+~~~sh
+pkg update
+pkg install kodaq-cli    # só na primeira vez, depois reabra o app
+pkg install clang make cmake ninja pkg-config git nodejs-lts npm
+~~~
+
+Cada arquivo termux/NOME.yml pede um pacote do repositório oficial do Termux e define o teste dele. scripts/termux.py baixa as dependências, confere o SHA-256 e troca o caminho para o do Kodaq. Para adicionar uma biblioteca, crie um novo .yml. A verificação é diária e nada é publicado se algum teste falhar.
+
 ## Arquivos
 
 - recipes/arm64.json especifica origem, padrão de versão, arquivos, licenças e dependências em ordem de construção.

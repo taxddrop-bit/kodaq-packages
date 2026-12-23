@@ -1,0 +1,3 @@
+name: nodejs-lts
+test: |
+  node -e 'console.log("ok")' | grep -qx ok

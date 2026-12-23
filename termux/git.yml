@@ -1,0 +1,4 @@
+name: git
+test: |
+  git init -q r && cd r && git -c user.name=t -c user.email=t@t commit -q --allow-empty -m ok && git log --oneline | grep -q ok
+  git ls-remote https://github.com/taxddrop-bit/kodaq-packages HEAD | grep -q HEAD || echo "aviso: sem rede no teste"

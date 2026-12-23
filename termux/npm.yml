@@ -1,0 +1,5 @@
+name: npm
+test: |
+  npm --version
+  npm init -y >/dev/null && test -f package.json
+  printf '#!/usr/bin/env node\nconsole.log("ok")\n' > s.js && chmod +x s.js && ./s.js | grep -qx ok

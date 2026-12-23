@@ -1,0 +1,4 @@
+name: make
+test: |
+  printf 'all:\n\t@echo ok\n' > Makefile
+  make | grep -qx ok

@@ -1,0 +1,69 @@
+"""Pacotes prontos do Termux, realocados para o prefixo do Kodaq.
+
+Cada arquivo termux/*.yml é um pacote pedido; as dependências entram sozinhas.
+A troca de caminho tem o mesmo número de bytes, por isso é segura em binários ELF.
+"""
+import hashlib,os,shutil,subprocess,urllib.request
+from pathlib import Path
+import yaml
+MIRROR='https://packages.termux.dev/apt/termux-main'
+OLD=b'/data/data/com.termux';NEW=b'/data/data/dev.kodaq/'
+assert len(OLD)==len(NEW)
+LOCAL={'python','bash'}  # fornecidos pelo próprio Kodaq
+
+def specs():
+    return {s['name']:s for s in (yaml.safe_load(f.read_text()) for f in sorted(Path('termux').glob('*.yml')))}
+
+def catalog():
+    text=urllib.request.urlopen(MIRROR+'/dists/stable/main/binary-aarch64/Packages',timeout=120).read().decode()
+    pkgs={}
+    for block in text.split('\n\n'):
+        d=dict(l.split(': ',1) for l in block.split('\n') if ': ' in l and l[0]!=' ')
+        if d:pkgs[d['Package']]=d
+    return pkgs
+
+def plan():
+    pkgs=catalog();roots=specs();out={}
+    provides={p.split('(')[0].strip():n for n,d in pkgs.items() for p in d.get('Provides','').split(',') if p.strip()}
+    def visit(name,stack):
+        if name in out:return
+        if name not in pkgs:raise RuntimeError('Pacote inexistente no Termux: '+name)
+        stack=stack|{name};deps=[]
+        for group in pkgs[name].get('Depends','').split(','):
+            alts=[a.split('(')[0].strip().split(':')[0] for a in group.split('|') if a.strip()]
+            if not alts:continue
+            dep=next((a for a in alts if a in roots),alts[0])
+            if dep not in LOCAL:
+                if dep not in pkgs:dep=provides.get(dep,dep)
+                if dep in stack:continue  # quebra ciclos
+                visit(dep,stack)
+            deps.append(dep)
+        p=pkgs[name]
+        out[name]=dict(version=p['Version'],file=p['Filename'],sha256=p['SHA256'],deps=deps)
+    for n in roots:visit(n,set())
+    return out
+
+def relocate(data):
+    return data.replace(OLD,NEW)
+
+def build(name,info,work):
+    deb=work/'deb'/(info['sha256']+'.deb');deb.parent.mkdir(parents=True,exist_ok=True)
+    if not deb.exists():
+        subprocess.run(['curl','--retry','3','-fsSL',MIRROR+'/'+info['file'],'-o',deb],check=True)
+    if hashlib.sha256(deb.read_bytes()).hexdigest()!=info['sha256']:raise RuntimeError('SHA-256 não confere: '+name)
+    raw=work/'raw';shutil.rmtree(raw,ignore_errors=True)
+    subprocess.run(['dpkg-deb','-x',deb,raw],check=True)
+    root=raw/'data/data/com.termux/files/usr'
+    stage=work/('t-'+name);shutil.rmtree(stage,ignore_errors=True);stage.mkdir(parents=True)
+    links=[]
+    for f in sorted(root.rglob('*')) if root.exists() else []:
+        rel=f.relative_to(root)
+        if f.is_symlink():
+            links.append(relocate(os.fsencode(os.readlink(f))).decode()+'\u2190./'+str(rel))
+        elif f.is_file():
+            if str(rel).startswith(('share/man/','share/doc/','share/info/')):continue
+            dest=stage/rel;dest.parent.mkdir(parents=True,exist_ok=True)
+            dest.write_bytes(relocate(f.read_bytes()))
+            os.chmod(dest,0o755 if f.stat().st_mode&0o111 else 0o644)
+    if links:(stage/'SYMLINKS.txt').write_text('\n'.join(links)+'\n',encoding='utf-8')
+    return stage

@@ -1,7 +1,7 @@
 """Compile only recipe sources, without running upstream build scripts."""
-import concurrent.futures,hashlib,json,os,shutil,subprocess,tarfile,zipfile,time
+import concurrent.futures,hashlib,json,os,re,shutil,subprocess,tarfile,zipfile,time
 from pathlib import Path
-import ports
+import ports,termux
 repo=Path.cwd()
 work=repo/'work'
 out=repo/'out'
@@ -22,7 +22,7 @@ tag='arm64-'+os.getenv('GITHUB_RUN_ID',str(int(time.time())))+'-'+os.getenv('GIT
 index=dict(schema=1,abi='arm64-v8a',tag=tag,fingerprint=plan['fingerprint'],packages={})
 lines=[]
 def publish(name,r,meta,stage):
-    asset=out/(name+'-arm64.zip')
+    asset=out/(name.replace('+','x')+'-arm64.zip')
     with zipfile.ZipFile(asset,'w',zipfile.ZIP_DEFLATED) as z:
         for f in sorted(stage.rglob('*')):
             if f.is_file():
@@ -30,7 +30,7 @@ def publish(name,r,meta,stage):
                 info.external_attr=(os.stat(f).st_mode&0xFFFF)<<16
                 info.compress_type=zipfile.ZIP_DEFLATED
                 z.writestr(info,f.read_bytes())
-    index['packages'][name]=dict(version=meta['tag'],source=r.get('repo') or meta.get('url') or name,commit=meta['commit'],deps=r.get('deps',[]),sha256=hashlib.sha256(asset.read_bytes()).hexdigest())
+    index['packages'][name]=dict(version=meta['tag'],source=r.get('repo') or meta.get('url') or name,commit=meta['commit'],deps=r.get('deps',[]),sha256=hashlib.sha256(asset.read_bytes()).hexdigest(),file=asset.name)
     lines.append(name+' '+meta['tag']+' '+meta['commit'])
 for name,r in recipes.items():
     meta=plan['plan'][name]
@@ -95,6 +95,22 @@ for name,r in recipes.items():
     shutil.copy(src/r['license'],stage/'share/licenses'/name)
     ports.add_to_sysroot(stage)
     publish(name,r,meta,stage)
+# Pacotes prontos (clang, cmake, node...). Substituem receitas de mesmo nome.
+for name,info in plan['prebuilt'].items():
+    print('termux',name,info['version'],flush=True)
+    stage=termux.build(name,info,work)
+    lines[:]=[l for l in lines if not l.startswith(name+' ')]
+    publish(name,dict(repo='termux/'+name,deps=info['deps']),dict(tag=info['version'],commit=info['sha256']),stage)
+    shutil.rmtree(stage)
+# O próprio gerenciador vira pacote, para se atualizar com "pkg upgrade".
+cli_env=dict(os.environ,CC_aarch64_linux_android=cc,AR_aarch64_linux_android=ar,CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER=cc)
+subprocess.run(['cargo','test','--manifest-path','kpm/Cargo.toml','--locked'],check=True)
+subprocess.run(['cargo','build','--manifest-path','kpm/Cargo.toml','--release','--locked','--target','aarch64-linux-android'],env=cli_env,check=True)
+cli=work/'kodaq-cli';shutil.rmtree(cli,ignore_errors=True);(cli/'bin').mkdir(parents=True);(cli/'etc').mkdir()
+shutil.copy('kpm/target/aarch64-linux-android/release/kpm',cli/'bin/kodaq');(cli/'bin/kodaq').chmod(0o755)
+shutil.copy('bootstrap/bash.bashrc',cli/'etc/bash.bashrc')
+cli_version=re.search(r'version = "([^"]+)"',Path('kpm/Cargo.toml').read_text()).group(1)
+publish('kodaq-cli',dict(repo='taxddrop-bit/kodaq-packages'),dict(tag=cli_version,commit=os.getenv('GITHUB_SHA','local')),cli)
 (out/'index.json').write_text(json.dumps(index,sort_keys=True,indent=2)+'\n')
 (out/'versions.txt').write_text('\n'.join(lines)+'\n\n'+plan['fingerprint']+'\n')
 libs=[n for n in recipes if 'lib' in recipes[n]]

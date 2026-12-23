@@ -21,13 +21,17 @@ for name,r in recipes.items():
             if 'url' in r:plan[name]['url']=r['url'].format(tag=t['name'],v=t['name'].split('-')[-1].lstrip('v'))
             break
     if name not in plan:raise RuntimeError('Sem tag estável para '+name)
+import termux
+prebuilt=termux.plan()
 print(plan,flush=True)
-digest=hashlib.sha256(json.dumps(plan,sort_keys=True).encode())
-for f in ['recipes/arm64.json','scripts/build.py','scripts/ports.py','scripts/versions.py','catalog.der','.github/workflows/libraries.yml']:
+print(len(prebuilt),'pacotes prontos do Termux',flush=True)
+digest=hashlib.sha256(json.dumps([plan,prebuilt],sort_keys=True).encode())
+for f in ['recipes/arm64.json','scripts/build.py','scripts/ports.py','scripts/versions.py','catalog.der','scripts/termux.py','scripts/test.py',*map(str,sorted(Path('termux').glob('*.yml'))),
+    *map(str,sorted(Path('kpm/src').glob('*.rs'))),'bootstrap/bash.bashrc','.github/workflows/libraries.yml']:
     digest.update(Path(f).read_bytes())
 fingerprint=digest.hexdigest()
 Path('work').mkdir(exist_ok=True)
-Path('work/plan.json').write_text(json.dumps(dict(plan=plan,fingerprint=fingerprint)))
+Path('work/plan.json').write_text(json.dumps(dict(plan=plan,prebuilt=prebuilt,fingerprint=fingerprint)))
 if os.getenv('GITHUB_OUTPUT'):
     releases=api('repos/'+os.environ['GITHUB_REPOSITORY']+'/releases?per_page=10')
     last=next((r for r in releases if not r['draft'] and not r['prerelease']),None)

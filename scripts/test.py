@@ -1,0 +1,34 @@
+"""Instala os ZIPs publicáveis e roda o teste de cada termux/*.yml num Android ARM64 (termux-docker)."""
+import json,os,shutil,subprocess,sys,zipfile
+from pathlib import Path
+import termux
+PREFIX='/data/data/dev.kodaq/files/usr'
+out=Path('out');root=Path('work/testroot').resolve();usr=root/'usr';cases=root/'tests'
+shutil.rmtree(root,ignore_errors=True);usr.mkdir(parents=True);cases.mkdir()
+index=json.loads((out/'index.json').read_text())
+for name,p in index['packages'].items():
+    with zipfile.ZipFile(out/(p.get('file') or name+'-arm64.zip')) as z:
+        for i in z.infolist():
+            if i.filename=='SYMLINKS.txt':continue
+            d=usr/i.filename
+            if d.is_symlink():d.unlink()
+            z.extract(i,usr);os.chmod(d,(i.external_attr>>16)&0o777 or 0o644)
+        if 'SYMLINKS.txt' in z.namelist():
+            for line in z.read('SYMLINKS.txt').decode().splitlines():
+                target,link=line.split('\u2190');d=usr/link[2:];d.parent.mkdir(parents=True,exist_ok=True)
+                if d.is_symlink() or d.is_file():d.unlink()
+                if not d.exists():os.symlink(target,d)
+env=f'''export PREFIX={PREFIX} PATH={PREFIX}/bin:/system/bin LD_LIBRARY_PATH={PREFIX}/lib TMPDIR={PREFIX}/tmp HOME={PREFIX}/tmp/home
+mkdir -p "$HOME"
+. {PREFIX}/etc/bash.bashrc
+'''
+all_=['set -u','fail=0']
+specs=dict(termux.specs(),**{'kodaq-cli':dict(test='kodaq | grep -q "Kodaq Packages"'),'python':dict(test='python3 -c "import ssl,sqlite3,ctypes" && pip --version')})
+for name,s in specs.items():
+    (cases/(name+'.sh')).write_text(env+'set -e\nd="$TMPDIR/t-'+name+'"; rm -rf "$d"; mkdir -p "$d"; cd "$d"\n'+s['test'])
+    all_.append(f'if {PREFIX}/bin/bash /tests/{name}.sh; then echo "OK {name}"; else echo "::error::teste falhou: {name}"; fail=1; fi')
+(cases/'all.sh').write_text('\n'.join(all_+['exit $fail'])+'\n')
+(usr/'tmp').mkdir(exist_ok=True)
+subprocess.run(['sudo','chown','-R','1000:1000',str(usr)],check=True)
+subprocess.run(['docker','run','--rm','--privileged','-v',f'{usr}:{PREFIX}','-v',f'{cases}:/tests',
+    'termux/termux-docker:aarch64',f'{PREFIX}/bin/bash','/tests/all.sh'],check=True)

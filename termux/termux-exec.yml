@@ -1,0 +1,3 @@
+name: termux-exec
+test: |
+  test -f $PREFIX/lib/libtermux-exec.so

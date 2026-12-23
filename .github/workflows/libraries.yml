@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['recipes/**', 'scripts/**', '.github/workflows/libraries.yml']
+    paths: ['recipes/**', 'scripts/**', 'termux/**', 'kpm/**', 'bootstrap/**', '.github/workflows/libraries.yml']
 permissions:
   contents: read
 concurrency:
@@ -14,7 +14,7 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
         with:
@@ -22,6 +22,10 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.14"
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android
+      - run: pip install pyyaml
       - id: versions
         env:
           GH_TOKEN: ${{ github.token }}
@@ -36,8 +40,23 @@ jobs:
           if-no-files-found: error
     outputs:
       build: ${{ steps.versions.outputs.build }}
-  publish:
+  test:
     needs: build
+    if: needs.build.outputs.build == 'yes'
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: sdk
+          path: out
+      - run: python3 -c 'import yaml' || sudo apt-get install -y python3-yaml
+      - run: python3 scripts/test.py
+  publish:
+    needs: [build, test]
     if: needs.build.outputs.build == 'yes'
     runs-on: ubuntu-latest
     permissions:
