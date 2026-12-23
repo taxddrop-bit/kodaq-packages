@@ -27,6 +27,7 @@ def publish(name,r,meta,stage):
             if f.is_file():
                 info=zipfile.ZipInfo.from_file(f,str(f.relative_to(stage)))
                 info.external_attr=(os.stat(f).st_mode&0xFFFF)<<16
+                info.compress_type=zipfile.ZIP_DEFLATED
                 z.writestr(info,f.read_bytes())
     index['packages'][name]=dict(version=meta['tag'],source=r['repo'],commit=meta['commit'],deps=r.get('deps',[]),sha256=hashlib.sha256(asset.read_bytes()).hexdigest())
     lines.append(name+' '+meta['tag']+' '+meta['commit'])
@@ -47,6 +48,10 @@ def build_cpython(src,stage,r):
     root=dest/prefix.lstrip('/')
     for junk in [*root.rglob('__pycache__'),*root.glob('lib/python3.*/test')]:
         shutil.rmtree(junk,ignore_errors=True)
+    for junk in [*root.glob('lib/python3.*/config-*'),*root.glob('lib/*.a')]:
+        shutil.rmtree(junk) if junk.is_dir() else junk.unlink()
+    for f in [*root.rglob('*.so'),*root.glob('lib/*.so.*'),*root.glob('bin/python3.??')]:
+        if f.is_file() and not f.is_symlink():subprocess.run([str(tools/'llvm-strip'),'--strip-unneeded',str(f)],check=True)
     shutil.copytree(root,stage,symlinks=True)
     links=[]
     for f in sorted(stage.rglob('*')):

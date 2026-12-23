@@ -35,7 +35,7 @@ fn fetch(resource: &str) -> Result<Vec<u8>> {
 
 fn download(url: &str) -> Result<Vec<u8>> {
     let config = ureq::Agent::config_builder()
-        .timeout_global(Some(Duration::from_secs(120)))
+        .timeout_global(Some(Duration::from_secs(900)))
         .https_only(true)
         .build();
     let mut response = ureq::Agent::new_with_config(config).get(url).call()?;
@@ -69,7 +69,7 @@ fn download(url: &str) -> Result<Vec<u8>> {
 }
 
 fn verify(bytes: &[u8], sig: &[u8]) -> Result<Value> {
-    signature::UnparsedPublicKey::new(&signature::RSA_PKCS1_2048_8192_SHA256, PUBKEY)
+    signature::UnparsedPublicKey::new(&signature::RSA_PKCS1_2048_8192_SHA256, &PUBKEY[24..])
         .verify(bytes, sig)
         .map_err(|_| "Assinatura inválida")?;
     let index: Value = serde_json::from_slice(bytes)?;
