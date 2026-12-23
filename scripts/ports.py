@@ -23,8 +23,16 @@ def toolchain():
 def download(url,name):
     work.mkdir(exist_ok=True)
     dest=work/name
-    if not dest.exists():subprocess.run(['curl','--retry','3','-fsSL',url,'-o',dest],check=True)
-    return dest
+    if dest.exists():return dest
+    urls=[url]
+    if url.startswith('https://ftp.gnu.org/gnu/'):
+        path=url.split('/gnu/',1)[1]
+        urls=['https://mirrors.kernel.org/gnu/'+path,'https://ftpmirror.gnu.org/'+path,url]
+    for u in urls:
+        r=subprocess.run(['curl','--connect-timeout','20','--max-time','600','--retry','2','-fsSL',u,'-o',dest])
+        if r.returncode==0:return dest
+        dest.unlink(missing_ok=True)
+    raise RuntimeError('Falha ao baixar '+url)
 
 def fetch(name,r,meta):
     url=meta.get('url') or f"https://codeload.github.com/{r['repo']}/tar.gz/{meta['commit']}"

@@ -49,7 +49,7 @@ def relocate(data):
 def build(name,info,work):
     deb=work/'deb'/(info['sha256']+'.deb');deb.parent.mkdir(parents=True,exist_ok=True)
     if not deb.exists():
-        subprocess.run(['curl','--retry','3','-fsSL',MIRROR+'/'+info['file'],'-o',deb],check=True)
+        subprocess.run(['curl','--connect-timeout','20','--max-time','600','--retry','3','-fsSL',MIRROR+'/'+info['file'],'-o',deb],check=True)
     if hashlib.sha256(deb.read_bytes()).hexdigest()!=info['sha256']:raise RuntimeError('SHA-256 não confere: '+name)
     raw=work/'raw';shutil.rmtree(raw,ignore_errors=True)
     subprocess.run(['dpkg-deb','-x',deb,raw],check=True)
