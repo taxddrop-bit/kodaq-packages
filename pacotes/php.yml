@@ -1,0 +1,5 @@
+name: "php"
+prebuilt: "php"
+test: |
+  d=$(mktemp -d); cd $d
+  php -r 'echo json_encode([1]);' | grep -qF '[1]'

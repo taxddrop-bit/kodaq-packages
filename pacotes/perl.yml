@@ -1,0 +1,5 @@
+name: "perl"
+prebuilt: "perl"
+test: |
+  d=$(mktemp -d); cd $d
+  perl -e 'use POSIX; print 1+1' | grep -qx 2

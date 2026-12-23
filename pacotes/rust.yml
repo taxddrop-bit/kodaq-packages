@@ -1,0 +1,11 @@
+name: "rust"
+prebuilt: "rust"
+test: |
+  d=$(mktemp -d); cd $d
+  export CARGO_HOME=$d/c USER=kodaq
+  printf 'fn main(){println!("ok");}\n' > a.rs
+  rustc a.rs
+  ./a | grep -qx ok
+  cargo new -q --vcs none p
+  cd p
+  cargo run -q --offline | grep -q Hello

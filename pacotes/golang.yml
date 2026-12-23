@@ -1,0 +1,8 @@
+name: "golang"
+prebuilt: "golang"
+test: |
+  d=$(mktemp -d); cd $d
+  export GOCACHE=$d/c GOPATH=$d/g GOTOOLCHAIN=local
+  printf 'package main\nimport "fmt"\nfunc main(){fmt.Println("ok")}\n' > a.go
+  go build -o a a.go
+  ./a | grep -qx ok

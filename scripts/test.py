@@ -31,6 +31,13 @@ for name,s in specs.items():
 (cases/'all.sh').write_text('\n'.join(all_+['exit $fail'])+'\n')
 (usr/'tmp').mkdir(exist_ok=True)
 subprocess.run(['sudo','chown','-R','1000:1000',str(usr)],check=True)
+# O contêiner não resolve DNS: os wheels Android são baixados aqui e instalados offline lá.
+import shutil,sys
+(cases/'kodaq-py').mkdir(exist_ok=True)
+shutil.copy('bootstrap/sitecustomize.py',cases/'kodaq-py')
+subprocess.run([sys.executable,'-m','pip','download','-q','-d',str(cases/'wheels'),'--only-binary=:all:',
+    '--platform','android_24_arm64_v8a','--platform','android_21_arm64_v8a','--python-version','3.14','--implementation','cp','--abi','cp314',
+    '--extra-index-url','https://pypi.flet.dev','flask','requests','numpy','scipy','pillow','soundfile','pandas','matplotlib'],check=True)
 subprocess.run(['bash','scripts/android-rootfs.sh'],check=True)
 subprocess.run(['docker','run','--rm','--user','1000:1000','-w',f'{PREFIX}/tmp','-v',f'{usr}:{PREFIX}','-v',f'{cases}:/tests',
     'kodaq-android',f'{PREFIX}/bin/bash','/tests/all.sh'],check=True)

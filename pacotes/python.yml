@@ -10,3 +10,8 @@ args: ["--with-openssl={sysroot}", "--with-openssl-rpath=no"]
 env: {"LIBFFI_CFLAGS": "-I{sysroot}/include", "LIBFFI_LIBS": "-L{sysroot}/lib -lffi", "LIBSQLITE3_CFLAGS": "-I{sysroot}/include", "LIBSQLITE3_LIBS": "-L{sysroot}/lib -lsqlite3 -lm -ldl -lz", "CURSES_CFLAGS": "-I{sysroot}/include", "CURSES_LIBS": "-L{sysroot}/lib -lncursesw", "PANEL_CFLAGS": "-I{sysroot}/include", "PANEL_LIBS": "-L{sysroot}/lib -lpanelw -lncursesw"}
 test: |
   python3 -c "import ssl,sqlite3,ctypes" && pip --version
+  d=$(mktemp -d)
+  export PYTHONPATH=/tests/kodaq-py
+  python3 -m venv $d/v
+  $d/v/bin/pip install -q --no-index --find-links /tests/wheels flask requests numpy scipy pillow soundfile pandas matplotlib
+  MPLCONFIGDIR=$d $d/v/bin/python -c "import flask,requests,numpy,scipy.signal,PIL,soundfile,pandas,matplotlib.pyplot"

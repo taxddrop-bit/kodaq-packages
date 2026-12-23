@@ -1,0 +1,5 @@
+name: "ruby"
+prebuilt: "ruby"
+test: |
+  d=$(mktemp -d); cd $d
+  ruby -e 'require "openssl"; require "yaml"; puts 1+1' | grep -qx 2
