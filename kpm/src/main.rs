@@ -29,6 +29,19 @@ fn db_dir(pfx: &Path) -> PathBuf {
     pfx.join("var/lib/kodaq")
 }
 
+const GREEN: &str = "\x1b[32m";
+const CYAN: &str = "\x1b[36m";
+const YELLOW: &str = "\x1b[33m";
+const RED: &str = "\x1b[31m";
+const DIM: &str = "\x1b[90m";
+const BOLD: &str = "\x1b[1m";
+const OFF: &str = "\x1b[0m";
+
+fn bar(done: u64, total: u64) -> String {
+    let filled = (done * 20 / total.max(1)).min(20) as usize;
+    format!("{GREEN}{}{DIM}{}{OFF}", "━".repeat(filled), "━".repeat(20 - filled))
+}
+
 fn fetch(resource: &str) -> Result<Vec<u8>> {
     download(&format!("{REPO}/{resource}"))
 }
@@ -46,7 +59,8 @@ fn download(url: &str) -> Result<Vec<u8>> {
         .and_then(|v| v.parse().ok())
         .unwrap_or(0);
     let mut reader = response.body_mut().with_config().limit(LIMIT).reader();
-    let name = url.rsplit('/').next().unwrap_or(url);
+    let show = !url.ends_with("index.json") && !url.ends_with("index.sig");
+    let start = std::time::Instant::now();
     let (mut out, mut buf, mut last) = (Vec::new(), [0u8; 65536], u64::MAX);
     loop {
         let n = reader.read(&mut buf)?;
@@ -54,15 +68,21 @@ fn download(url: &str) -> Result<Vec<u8>> {
             break;
         }
         out.extend_from_slice(&buf[..n]);
-        if total > 0 {
+        if show && total > 0 {
             let pct = (out.len() as u64 * 100 / total).min(100);
             if pct != last {
                 last = pct;
-                eprint!("\r{name}  {pct:>3}%  {:.1} MiB", out.len() as f64 / 1048576.0);
+                let mib = out.len() as f64 / 1048576.0;
+                let speed = mib / start.elapsed().as_secs_f64().max(0.1);
+                eprint!(
+                    "\r  {} {mib:.1}/{:.1} MB {RED}{speed:.1} MB/s{OFF}\x1b[K",
+                    bar(out.len() as u64, total),
+                    total as f64 / 1048576.0
+                );
             }
         }
     }
-    if total > 0 {
+    if show && total > 0 {
         eprintln!();
     }
     Ok(out)
@@ -126,7 +146,7 @@ fn catalog(db: &Path, update: bool) -> Result<Value> {
         let temp = db.join("catalog.tmp");
         fs::write(&temp, [sig, data].concat())?;
         fs::rename(temp, cache)?;
-        println!("Índice atualizado • {}", index["tag"].as_str().unwrap_or(""));
+        println!("{GREEN}✓{OFF} Índice atualizado {DIM}{}{OFF}", index["tag"].as_str().unwrap_or(""));
         return Ok(index);
     }
     let bytes = fs::read(cache)?;
@@ -314,19 +334,13 @@ fn install_one(pfx: &Path, db: &Path, index: &Value, name: &str) -> Result<()> {
     let version = package["version"].as_str().ok_or("Versão ausente")?;
     let tag = index["tag"].as_str().unwrap();
 
-    if let Some(meta) = read_meta(db, name) {
-        if meta["sha256"].as_str() == Some(hash) {
-            println!("{name} {version} já está atualizado");
-            return Ok(());
-        }
-    }
-
     let file = package["file"].as_str().map(str::to_owned).unwrap_or_else(|| format!("{name}-arm64.zip"));
     if !valid(&file) {
         return Err("Nome de arquivo inválido".into());
     }
+    println!("{CYAN}Baixando{OFF} {BOLD}{name}{OFF} {DIM}{version}{OFF}");
     let bytes = fetch(&format!("download/{tag}/{file}"))?;
-    println!("Extraindo {name}...");
+    println!("  {YELLOW}Extraindo...{OFF}");
     let stage = db.join(format!(".stage-{name}"));
     let files = match stage_extract(&bytes, &stage, hash) {
         Ok(f) => f,
@@ -341,8 +355,9 @@ fn install_one(pfx: &Path, db: &Path, index: &Value, name: &str) -> Result<()> {
         "deps": package["deps"],
         "source": package["source"],
     });
+    println!("  {YELLOW}Configurando...{OFF}");
     deploy_staged(pfx, db, name, &stage, &files, &meta)?;
-    println!("Instalado {name} {version} ({} arquivos)", files.len());
+    println!("  {GREEN}✓ Instalado{OFF} {DIM}({} arquivos){OFF}", files.len());
     Ok(())
 }
 
@@ -492,16 +507,37 @@ fn run() -> Result<()> {
             return Ok(());
         }
     }
-    println!("Pacotes: {}", targets.join(" "));
-    for name in targets {
-        install_one(&pfx, &db, &index, &name)?;
+    // Quem já está em dia só entra na contagem.
+    let total = targets.len();
+    targets.retain(|name| {
+        read_meta(&db, name).and_then(|m| m["sha256"].as_str().map(str::to_owned))
+            != index["packages"][name.as_str()]["sha256"].as_str().map(str::to_owned)
+    });
+    let ready = total - targets.len();
+    if ready > 0 {
+        println!("{GREEN}✓{OFF} {ready} já atualizado(s)");
     }
+    if targets.is_empty() {
+        println!("{GREEN}✓{OFF} Nada para fazer");
+        return Ok(());
+    }
+    println!("{BOLD}Instalando {} pacote(s):{OFF} {DIM}{}{OFF}", targets.len(), targets.join(" "));
+    let start = std::time::Instant::now();
+    for (i, name) in targets.iter().enumerate() {
+        print!("{DIM}[{}/{}]{OFF} ", i + 1, targets.len());
+        install_one(&pfx, &db, &index, name)?;
+    }
+    println!(
+        "{GREEN}{BOLD}✓ {} pacote(s) instalado(s) em {}s{OFF}",
+        targets.len(),
+        start.elapsed().as_secs()
+    );
     Ok(())
 }
 
 fn main() {
     if let Err(error) = run() {
-        eprintln!("kodaq: {error}");
+        eprintln!("{RED}✗ kodaq:{OFF} {error}");
         std::process::exit(1);
     }
 }
