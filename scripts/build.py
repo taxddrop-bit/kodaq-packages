@@ -1,12 +1,19 @@
-"""Compile only recipe sources, without running upstream build scripts."""
-import concurrent.futures,hashlib,json,os,re,shutil,subprocess,tarfile,zipfile,time
+"""Compila UM pacote: python3 scripts/build.py NOME (dependências são montadas só localmente)."""
+import concurrent.futures,hashlib,json,os,re,shutil,subprocess,sys,tarfile,zipfile,time
 from pathlib import Path
-import ports,termux
+import ports,prebuilt,recipes as catalog
 repo=Path.cwd()
 work=repo/'work'
 out=repo/'out'
 out.mkdir(exist_ok=True)
-recipes=json.loads(Path('recipes/arm64.json').read_text())
+target=sys.argv[1]
+specs=catalog.load()
+needed=set()
+def need(n):
+    needed.add(n)
+    for d in specs[n].get('needs',[]):need(d)
+need(target)
+recipes={n:r for n,r in specs.items() if n in needed and 'prebuilt' not in r and r.get('builder')!='cli'}
 plan=json.loads((work/'plan.json').read_text())
 ndk=os.getenv('ANDROID_NDK_LATEST_HOME') or os.getenv('ANDROID_NDK_HOME')
 if ndk:
@@ -19,7 +26,7 @@ else:
     if not subprocess.check_output([cc,'-dumpmachine']).decode().startswith('aarch64-'):
         raise RuntimeError('Defina ANDROID_NDK_HOME')
 tag='arm64-'+os.getenv('GITHUB_RUN_ID',str(int(time.time())))+'-'+os.getenv('GITHUB_RUN_ATTEMPT','1')
-index=dict(schema=1,abi='arm64-v8a',tag=tag,fingerprint=plan['fingerprint'],packages={})
+index=dict(packages={})
 lines=[]
 def publish(name,r,meta,stage):
     asset=out/(name.replace('+','x')+'-arm64.zip')
@@ -36,12 +43,7 @@ for name,r in recipes.items():
     meta=plan['plan'][name]
     print(name,meta,flush=True)
     if 'builder' in r:
-        try:
-            stage=ports.build(name,r,meta)
-        except Exception as e:
-            if not r.get('optional'):raise
-            print('::warning::port falhou:',name,e,flush=True)
-            continue
+        stage=ports.build(name,r,meta)
         ports.add_to_sysroot(stage)
         for a,b in r.get('alias',{}).items():shutil.copy(ports.sysroot/a,ports.sysroot/b)
         publish(name,r,meta,stage)
@@ -68,7 +70,7 @@ for name,r in recipes.items():
     for folder in ['include','lib','share/licenses']:(stage/folder).mkdir(parents=True)
     flags=['-Os','-fPIC','-ffunction-sections','-fdata-sections','-I.',*r.get('flags',[])]
     for dep in r.get('deps',[]):
-        if dep not in index['packages']:raise ValueError('Ordem inválida')
+        if not (work/dep).is_dir():raise ValueError('Falta em needs: '+dep)
         flags.append('-I'+str(work/dep/'include'))
     files=sorted({p for g in r['files'] for p in src.glob(g) if p.name not in r.get('exclude',[])})
     def compile_one(path):
@@ -95,25 +97,30 @@ for name,r in recipes.items():
     shutil.copy(src/r['license'],stage/'share/licenses'/name)
     ports.add_to_sysroot(stage)
     publish(name,r,meta,stage)
-# Pacotes prontos (clang, cmake, node...). Substituem receitas de mesmo nome.
-for name,info in plan['prebuilt'].items():
-    print('termux',name,info['version'],flush=True)
-    stage=termux.build(name,info,work)
-    lines[:]=[l for l in lines if not l.startswith(name+' ')]
-    publish(name,dict(repo='termux/'+name,deps=info['deps']),dict(tag=info['version'],commit=info['sha256']),stage)
-    shutil.rmtree(stage)
-# O próprio gerenciador vira pacote, para se atualizar com "pkg upgrade".
-cli_env=dict(os.environ,CC_aarch64_linux_android=cc,AR_aarch64_linux_android=ar,CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER=cc)
-subprocess.run(['cargo','test','--manifest-path','kpm/Cargo.toml','--locked'],check=True)
-subprocess.run(['cargo','build','--manifest-path','kpm/Cargo.toml','--release','--locked','--target','aarch64-linux-android'],env=cli_env,check=True)
-cli=work/'kodaq-cli';shutil.rmtree(cli,ignore_errors=True);(cli/'bin').mkdir(parents=True);(cli/'etc').mkdir()
-shutil.copy('kpm/target/aarch64-linux-android/release/kpm',cli/'bin/kodaq');(cli/'bin/kodaq').chmod(0o755)
-shutil.copy('bootstrap/bash.bashrc',cli/'etc/bash.bashrc')
-cli_version=re.search(r'version = "([^"]+)"',Path('kpm/Cargo.toml').read_text()).group(1)
-publish('kodaq-cli',dict(repo='taxddrop-bit/kodaq-packages'),dict(tag=cli_version,commit=os.getenv('GITHUB_SHA','local')),cli)
-(out/'index.json').write_text(json.dumps(index,sort_keys=True,indent=2)+'\n')
-(out/'versions.txt').write_text('\n'.join(lines)+'\n\n'+plan['fingerprint']+'\n')
-libs=[n for n in recipes if 'lib' in recipes[n]]
-# Link all libraries against the same platform as a final ABI check.
-subprocess.run([cc,'scripts/smoke.c',*['-I'+str(work/n/'include') for n in libs],
-    *[work/n/'lib'/('lib'+recipes[n]['lib']+'.a') for n in reversed(libs)],'-lm','-o',work/'smoke'],check=True)
+spec=specs[target]
+if 'prebuilt' in spec:
+    done=set()
+    def ready(name):
+        if name in done or name not in plan['prebuilt']:return
+        done.add(name);info=plan['prebuilt'][name]
+        stage=prebuilt.build(name,info,work)
+        publish(name,dict(repo='prebuilt/'+name,deps=info['deps']),dict(tag=info['version'],commit=info['sha256']),stage)
+        shutil.rmtree(stage)
+        for d in info['deps']:ready(d)
+    ready(target)
+elif spec.get('builder')=='cli':
+    cli_env=dict(os.environ,CC_aarch64_linux_android=cc,AR_aarch64_linux_android=ar,CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER=cc)
+    subprocess.run(['cargo','test','--manifest-path','kpm/Cargo.toml','--locked'],check=True)
+    subprocess.run(['cargo','build','--manifest-path','kpm/Cargo.toml','--release','--locked','--target','aarch64-linux-android'],env=cli_env,check=True)
+    cli=work/'kodaq-cli';shutil.rmtree(cli,ignore_errors=True);(cli/'bin').mkdir(parents=True);(cli/'etc').mkdir()
+    shutil.copy('kpm/target/aarch64-linux-android/release/kpm',cli/'bin/kodaq');(cli/'bin/kodaq').chmod(0o755)
+    shutil.copy('bootstrap/bash.bashrc',cli/'etc/bash.bashrc')
+    cli_version=re.search(r'version = "([^"]+)"',Path('kpm/Cargo.toml').read_text()).group(1)
+    publish('kodaq-cli',dict(repo='taxddrop-bit/kodaq-packages'),dict(tag=cli_version,commit=os.getenv('GITHUB_SHA','local')),cli)
+# Cada job entrega só o que foi pedido.
+if 'prebuilt' not in spec:
+    index['packages']={target:index['packages'][target]}
+    for z in out.glob('*-arm64.zip'):
+        if z.name!=index['packages'][target]['file']:z.unlink()
+    lines[:]=[l for l in lines if l.startswith(target+' ')]
+(out/'part.json').write_text(json.dumps(dict(target=target,packages=index['packages'],lines=lines)))

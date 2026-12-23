@@ -1,0 +1,9 @@
+name: "curl"
+needs: ["openssl", "zlib", "ca-certificates"]
+builder: "autotools"
+optional: true
+version: "8.24.0"
+url: "https://curl.se/download/curl-{v}.tar.gz"
+args: ["--with-openssl={sysroot}", "--with-zlib={sysroot}", "--with-ca-bundle={prefix}/etc/tls/cert.pem", "--disable-shared", "--without-libpsl", "--without-brotli", "--without-zstd", "--without-nghttp2", "--without-libidn2", "--disable-ldap", "--disable-manual", "--disable-docs"]
+env: {"LIBS": "-ldl"}
+deps: ["ca-certificates"]

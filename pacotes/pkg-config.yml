@@ -1,0 +1,4 @@
+name: "pkg-config"
+prebuilt: "pkg-config"
+test: |
+  pkg-config --version

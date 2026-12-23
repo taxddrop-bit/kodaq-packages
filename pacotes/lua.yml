@@ -1,0 +1,10 @@
+name: "lua"
+repo: "lua/lua"
+pattern: "v5[.]4[.][0-9]+"
+lib: "lua"
+files: ["*.c"]
+exclude: ["lua.c", "luac.c", "onelua.c", "ltests.c"]
+bin: {"lua": "lua.c"}
+headers: ["lua.h", "luaconf.h", "lualib.h", "lauxlib.h"]
+flags: ["-DLUA_USE_POSIX"]
+license: "lua.h"

@@ -1,0 +1,5 @@
+name: "sqlite"
+builder: "autotools"
+version: "3.55.0"
+url: "https://sqlite.org/2026/sqlite-autoconf-3550000.tar.gz"
+args: ["--disable-shared"]

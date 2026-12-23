@@ -26,19 +26,19 @@ pkg install kodaq-cli    # só na primeira vez, depois reabra o app
 pkg install clang make cmake ninja pkg-config git nodejs-lts npm
 ~~~
 
-Cada arquivo termux/NOME.yml pede um pacote do repositório oficial do Termux e define o teste dele. scripts/termux.py baixa as dependências, confere o SHA-256 e troca o caminho para o do Kodaq. Para adicionar uma biblioteca, crie um novo .yml. A verificação é diária e nada é publicado se algum teste falhar.
+Cada biblioteca tem seu arquivo em pacotes/NOME.yml e seu próprio job no GitHub Actions. Se um falhar, os outros continuam e o índice mantém a versão anterior do que falhou. Para adicionar um pacote, crie um novo .yml (needs = o que precisa ser compilado antes).
 
 ## Arquivos
 
-- recipes/arm64.json especifica origem, padrão de versão, arquivos, licenças e dependências em ordem de construção.
+- pacotes/*.yml descreve origem, versão, dependências e teste de cada pacote.
 - scripts/versions.py resolve tags estáveis para commits e calcula uma impressão digital. A compilação é pulada se a última publicação já contém essa impressão.
-- scripts/build.py baixa os fontes por commit, compila para AArch64 e monta os ZIPs e index.json. scripts/smoke.c confere a ligação conjunta de todas as bibliotecas.
+- scripts/build.py baixa os fontes por commit, compila para AArch64 e monta os ZIPs e index.json.
 - .github/workflows/libraries.yml contém a definição do GitHub Actions. O agendamento diário é às 06h UTC, com execução manual adicional. A execução requer o segredo KODAQ_INDEX_RSA. A chave pública correspondente está em catalog.der no formato SPKI.
 - O build usa o NDK no runner Ubuntu com API 26. A execução local no Termux ARM64 usa clang e llvm-ar. Com Python 3, GitHub CLI autenticado e curl, execute os comandos abaixo.
 
 ~~~sh
 python3 scripts/versions.py
-python3 scripts/build.py
+python3 scripts/build.py zlib
 ~~~
 
 ## Publicação

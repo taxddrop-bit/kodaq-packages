@@ -1,0 +1,9 @@
+name: "bash"
+needs: ["ncurses"]
+builder: "autotools"
+optional: true
+version: "5.3"
+url: "https://ftp.gnu.org/gnu/bash/bash-{v}.tar.gz"
+args: ["--without-bash-malloc", "--with-curses", "--disable-nls"]
+env: {"bash_cv_termcap_lib": "libncurses", "bash_cv_job_control_missing": "present", "bash_cv_sys_named_pipes": "present", "bash_cv_dev_fd": "standard"}
+deps: []

@@ -5,16 +5,45 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['recipes/**', 'scripts/**', 'termux/**', 'kpm/**', 'bootstrap/**', '.github/workflows/libraries.yml']
+    paths: ['pacotes/**', 'scripts/**', 'kpm/**', 'bootstrap/**', '.github/workflows/libraries.yml']
 permissions:
   contents: read
 concurrency:
   group: android-arm64
   cancel-in-progress: false
 jobs:
-  build:
+  plan:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 15
+    outputs:
+      build: ${{ steps.versions.outputs.build }}
+      matrix: ${{ steps.versions.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+      - run: pip install pyyaml
+      - id: versions
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/versions.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: plan
+          path: work/plan.json
+  build:
+    needs: plan
+    if: needs.plan.outputs.build == 'yes'
+    name: ${{ matrix.pacote }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        pacote: ${{ fromJSON(needs.plan.outputs.matrix) }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -26,23 +55,43 @@ jobs:
         with:
           targets: aarch64-linux-android
       - run: pip install pyyaml
-      - id: versions
-        env:
+      - uses: actions/download-artifact@v4
+        with:
+          name: plan
+          path: work
+      - run: python3 scripts/build.py "${{ matrix.pacote }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pkg-${{ matrix.pacote }}
+          path: out/
+          if-no-files-found: error
+  merge:
+    needs: [plan, build]
+    if: ${{ !cancelled() && needs.plan.outputs.build == 'yes' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 -c 'import yaml' || pip install pyyaml
+      - uses: actions/download-artifact@v4
+        with:
+          name: plan
+          path: work
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: pkg-*
+          path: parts
+      - env:
           GH_TOKEN: ${{ github.token }}
-        run: python3 scripts/versions.py
-      - if: steps.versions.outputs.build == 'yes'
-        run: python3 scripts/build.py
-      - if: steps.versions.outputs.build == 'yes'
-        uses: actions/upload-artifact@v4
+        run: python3 scripts/merge.py
+      - uses: actions/upload-artifact@v4
         with:
           name: sdk
           path: out/
-          if-no-files-found: error
-    outputs:
-      build: ${{ steps.versions.outputs.build }}
   test:
-    needs: build
-    if: needs.build.outputs.build == 'yes'
+    needs: merge
+    if: ${{ !cancelled() && needs.merge.result == 'success' }}
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 45
     steps:
@@ -56,8 +105,8 @@ jobs:
       - run: python3 -c 'import yaml' || sudo apt-get install -y python3-yaml
       - run: python3 scripts/test.py
   publish:
-    needs: [build, test]
-    if: needs.build.outputs.build == 'yes'
+    needs: [merge, test]
+    if: ${{ !cancelled() && needs.test.result == 'success' }}
     runs-on: ubuntu-latest
     permissions:
       contents: write

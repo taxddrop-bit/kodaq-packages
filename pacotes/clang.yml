@@ -1,4 +1,5 @@
-name: clang
+name: "clang"
+prebuilt: "clang"
 test: |
   printf '#include <stdio.h>\nint main(){puts("ok");}\n' > a.c
   clang a.c -o a && ./a | grep -qx ok

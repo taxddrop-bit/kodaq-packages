@@ -1,7 +1,7 @@
-"""Instala os ZIPs publicáveis e roda o teste de cada termux/*.yml num Android ARM64 (termux-docker)."""
+"""Instala os ZIPs publicáveis e roda o teste de cada pacotes/*.yml num Android ARM64 (termux-docker)."""
 import json,os,shutil,subprocess,sys,zipfile
 from pathlib import Path
-import termux
+import recipes
 PREFIX='/data/data/dev.kodaq/files/usr'
 out=Path('out');root=Path('work/testroot').resolve();usr=root/'usr';cases=root/'tests'
 shutil.rmtree(root,ignore_errors=True);usr.mkdir(parents=True);cases.mkdir()
@@ -23,7 +23,7 @@ mkdir -p "$HOME"
 . {PREFIX}/etc/bash.bashrc
 '''
 all_=['set -u','fail=0']
-specs=dict(termux.specs(),**{'kodaq-cli':dict(test='kodaq | grep -q "Kodaq Packages"'),'python':dict(test='python3 -c "import ssl,sqlite3,ctypes" && pip --version')})
+specs={n:r for n,r in recipes.load().items() if 'test' in r and n in index['packages']}
 for name,s in specs.items():
     (cases/(name+'.sh')).write_text(env+'set -e\nd="$TMPDIR/t-'+name+'"; rm -rf "$d"; mkdir -p "$d"; cd "$d"\n'+s['test'])
     all_.append(f'if {PREFIX}/bin/bash /tests/{name}.sh; then echo "OK {name}"; else echo "::error::teste falhou: {name}"; fail=1; fi')

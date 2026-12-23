@@ -1,0 +1,6 @@
+name: "cjson"
+repo: "DaveGamble/cJSON"
+pattern: "v[0-9]+\\.[0-9]+\\.[0-9]+"
+builder: "cmake"
+optional: true
+deps: []

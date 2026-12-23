@@ -1,0 +1,9 @@
+name: "openssl"
+needs: ["ca-certificates"]
+repo: "openssl/openssl"
+pattern: "openssl-3[.]5[.][0-9]+"
+url: "https://github.com/openssl/openssl/releases/download/{tag}/{tag}.tar.gz"
+builder: "openssl"
+install: ["install_sw"]
+deps: ["ca-certificates"]
+license: "LICENSE.txt"

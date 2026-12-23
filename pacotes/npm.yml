@@ -1,4 +1,5 @@
-name: npm
+name: "npm"
+prebuilt: "npm"
 test: |
   npm --version
   npm init -y >/dev/null && test -f package.json

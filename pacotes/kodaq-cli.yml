@@ -1,0 +1,4 @@
+name: "kodaq-cli"
+builder: "cli"
+test: |
+  kodaq | grep -q "Kodaq Packages"

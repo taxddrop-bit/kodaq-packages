@@ -1,0 +1,11 @@
+name: "libpng"
+needs: ["zlib"]
+repo: "pnggroup/libpng"
+pattern: "v1[.]6[.][0-9]+"
+lib: "png"
+files: ["png*.c", "arm/*.c"]
+exclude: ["pngtest.c"]
+headers: ["png.h", "pngconf.h", "pnglibconf.h"]
+prepare: {"scripts/pnglibconf.h.prebuilt": "pnglibconf.h"}
+deps: ["zlib"]
+license: "LICENSE"

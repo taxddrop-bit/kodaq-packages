@@ -1,0 +1,8 @@
+name: "zstd"
+repo: "facebook/zstd"
+pattern: "v[0-9]+[.][0-9]+[.][0-9]+"
+lib: "zstd"
+files: ["lib/common/*.c", "lib/compress/*.c", "lib/decompress/*.c", "lib/dictBuilder/*.c"]
+headers: ["lib/zstd*.h", "lib/zdict.h"]
+flags: ["-Ilib", "-Ilib/common", "-DZSTD_DISABLE_ASM"]
+license: "LICENSE"

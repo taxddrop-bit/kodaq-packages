@@ -1,0 +1,12 @@
+name: "python"
+needs: ["zlib", "ncurses", "openssl", "libffi", "sqlite", "ca-certificates"]
+repo: "python/cpython"
+pattern: "v3[.]14[.][0-9]+"
+builder: "cpython"
+license: "LICENSE"
+deps: ["ca-certificates"]
+links: ["python3←./bin/python"]
+args: ["--with-openssl={sysroot}", "--with-openssl-rpath=no"]
+env: {"LIBFFI_CFLAGS": "-I{sysroot}/include", "LIBFFI_LIBS": "-L{sysroot}/lib -lffi", "LIBSQLITE3_CFLAGS": "-I{sysroot}/include", "LIBSQLITE3_LIBS": "-L{sysroot}/lib -lsqlite3 -lm -ldl -lz", "CURSES_CFLAGS": "-I{sysroot}/include", "CURSES_LIBS": "-L{sysroot}/lib -lncursesw", "PANEL_CFLAGS": "-I{sysroot}/include", "PANEL_LIBS": "-L{sysroot}/lib -lpanelw -lncursesw"}
+test: |
+  python3 -c "import ssl,sqlite3,ctypes" && pip --version

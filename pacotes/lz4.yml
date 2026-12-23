@@ -1,0 +1,7 @@
+name: "lz4"
+repo: "lz4/lz4"
+pattern: "v[0-9]+[.][0-9]+[.][0-9]+"
+lib: "lz4"
+files: ["lib/lz4.c", "lib/lz4hc.c", "lib/lz4frame.c", "lib/xxhash.c"]
+headers: ["lib/lz4*.h"]
+license: "lib/LICENSE"

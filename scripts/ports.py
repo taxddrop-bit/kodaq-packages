@@ -1,5 +1,5 @@
 """Ports: compila programas do código-fonte para Android ARM64 (prefixo do Kodaq)."""
-import os,shutil,subprocess,tarfile,zipfile,sys,json
+import os,shutil,subprocess,tarfile,zipfile,sys
 from pathlib import Path
 PREFIX='/data/data/dev.kodaq/files/usr'
 HOST='aarch64-linux-android'
@@ -127,7 +127,8 @@ def build(name,r,meta):
 
 def bootstrap(out):
     """bash com readline + ncurses, para o bootstrap do app."""
-    recipes=json.loads((repo/'recipes/arm64.json').read_text())
+    import recipes as catalog
+    recipes=catalog.load()
     for n in ['ncurses','bash']:
         r=recipes[n];stage=build(n,r,dict(url=r['url'].format(v=r['version'])))
         add_to_sysroot(stage)

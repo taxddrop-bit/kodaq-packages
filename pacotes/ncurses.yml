@@ -1,0 +1,7 @@
+name: "ncurses"
+builder: "autotools"
+optional: true
+version: "6.5"
+url: "https://ftp.gnu.org/gnu/ncurses/ncurses-{v}.tar.gz"
+args: ["--without-shared", "--without-cxx", "--without-cxx-binding", "--without-ada", "--without-manpages", "--without-tests", "--without-progs", "--enable-widec", "--enable-overwrite", "--disable-database", "--with-fallbacks=xterm-256color,xterm,vt100,dumb", "--disable-stripping"]
+alias: {"lib/libncursesw.a": "lib/libncurses.a"}

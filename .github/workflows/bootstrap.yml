@@ -8,6 +8,9 @@ on:
       - "kpm/**"
       - "catalog.der"
       - "scripts/ports.py"
+      - "scripts/recipes.py"
+      - "pacotes/bash.yml"
+      - "pacotes/ncurses.yml"
       - "bootstrap/**"
       - ".github/workflows/bootstrap.yml"
 
@@ -46,6 +49,7 @@ jobs:
           mkdir -p out stage/bin
           cp kpm/target/aarch64-linux-android/release/kpm stage/bin/kodaq
           chmod 0755 stage/bin/kodaq
+          python3 -c 'import yaml' || pip install pyyaml
           python3 scripts/ports.py bootstrap stage
           printf 'kodaq←./bin/pkg\nkodaq←./bin/apt\n' > stage/SYMLINKS.txt
           (cd stage && zip -r9 ../out/bootstrap-aarch64.zip bin/kodaq bin/bash etc/bash.bashrc SYMLINKS.txt)

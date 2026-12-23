@@ -1,0 +1,29 @@
+"""Junta os jobs em um índice; quem falhou mantém a versão da última publicação."""
+import json,os,shutil,subprocess
+from pathlib import Path
+import recipes
+out=Path('out');out.mkdir(exist_ok=True)
+plan=json.loads(Path('work/plan.json').read_text())
+packages={};versions={};done=set()
+for part in sorted(Path('parts').glob('*/part.json')):
+    d=json.loads(part.read_text());done.add(d['target'])
+    for name,p in d['packages'].items():
+        if name in packages:continue
+        packages[name]=p;shutil.copy(part.parent/p['file'],out/p['file'])
+        versions[name]=f"{name} {p['version']}"
+failed=[n for n in recipes.load() if n not in done]
+prev=Path('work/prev');prev.mkdir(parents=True,exist_ok=True)
+if failed and subprocess.run(['gh','release','download','-p','index.json','-D',str(prev),'--clobber']).returncode==0:
+    old=json.loads((prev/'index.json').read_text())
+    for name,p in old['packages'].items():
+        if name in packages:continue
+        file=p.get('file') or name+'-arm64.zip'
+        subprocess.run(['gh','release','download',old['tag'],'-p',file,'-D',str(out),'--clobber'],check=True)
+        packages[name]=p;versions[name]=f"{name} {p['version']} (anterior)"
+for n in failed:print('::warning::falhou:',n)
+if not done:raise SystemExit('Nenhum pacote compilou')
+tag='arm64-'+os.environ['GITHUB_RUN_ID']+'-'+os.environ['GITHUB_RUN_ATTEMPT']
+# Sem impressão digital se algo falhou, para o próximo agendamento tentar de novo.
+mark='falharam: '+' '.join(failed) if failed else plan['fingerprint']
+(out/'index.json').write_text(json.dumps(dict(schema=1,abi='arm64-v8a',tag=tag,fingerprint=plan['fingerprint'],packages=packages),sort_keys=True,indent=2)+'\n')
+(out/'versions.txt').write_text('\n'.join(sorted(versions.values()))+'\n\n'+mark+'\n')

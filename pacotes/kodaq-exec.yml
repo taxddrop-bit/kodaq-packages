@@ -1,0 +1,4 @@
+name: "kodaq-exec"
+prebuilt: "termux-exec"
+test: |
+  test -f $PREFIX/lib/libkodaq-exec.so

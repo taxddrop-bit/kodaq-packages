@@ -1,0 +1,8 @@
+name: "nano"
+needs: ["ncurses"]
+builder: "autotools"
+optional: true
+version: "9.4"
+url: "https://ftp.gnu.org/gnu/nano/nano-{v}.tar.gz"
+args: ["--disable-nls", "--enable-utf8"]
+env: {"NCURSESW_CFLAGS": "-I{sysroot}/include", "NCURSESW_LIBS": "-L{sysroot}/lib -lncursesw"}

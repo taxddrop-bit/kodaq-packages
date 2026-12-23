@@ -1,3 +1,4 @@
-name: nodejs-lts
+name: "nodejs-lts"
+prebuilt: "nodejs-lts"
 test: |
   node -e 'console.log("ok")' | grep -qx ok

@@ -1,0 +1,4 @@
+name: "ca-certificates"
+builder: "data"
+version: "mozilla"
+files: {"etc/tls/cert.pem": "https://curl.se/ca/cacert.pem"}

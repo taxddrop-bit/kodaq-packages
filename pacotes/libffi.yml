@@ -1,0 +1,6 @@
+name: "libffi"
+repo: "libffi/libffi"
+pattern: "v3[.][0-9]+[.][0-9]+"
+url: "https://github.com/libffi/libffi/releases/download/{tag}/libffi-{v}.tar.gz"
+builder: "autotools"
+args: ["--disable-shared", "--enable-static", "--disable-docs", "--disable-multi-os-directory"]

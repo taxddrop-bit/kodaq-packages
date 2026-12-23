@@ -1,4 +1,5 @@
-name: cmake
+name: "cmake"
+prebuilt: "cmake"
 test: |
   printf 'int main(){return 0;}\n' > m.c
   printf 'cmake_minimum_required(VERSION 3.16)\nproject(t C)\nadd_executable(t m.c)\n' > CMakeLists.txt
