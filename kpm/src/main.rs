@@ -39,11 +39,33 @@ fn download(url: &str) -> Result<Vec<u8>> {
         .https_only(true)
         .build();
     let mut response = ureq::Agent::new_with_config(config).get(url).call()?;
-    Ok(response
-        .body_mut()
-        .with_config()
-        .limit(LIMIT)
-        .read_to_vec()?)
+    let total: u64 = response
+        .headers()
+        .get("content-length")
+        .and_then(|v| v.to_str().ok())
+        .and_then(|v| v.parse().ok())
+        .unwrap_or(0);
+    let mut reader = response.body_mut().with_config().limit(LIMIT).reader();
+    let name = url.rsplit('/').next().unwrap_or(url);
+    let (mut out, mut buf, mut last) = (Vec::new(), [0u8; 65536], u64::MAX);
+    loop {
+        let n = reader.read(&mut buf)?;
+        if n == 0 {
+            break;
+        }
+        out.extend_from_slice(&buf[..n]);
+        if total > 0 {
+            let pct = (out.len() as u64 * 100 / total).min(100);
+            if pct != last {
+                last = pct;
+                eprint!("\r{name}  {pct:>3}%  {:.1} MiB", out.len() as f64 / 1048576.0);
+            }
+        }
+    }
+    if total > 0 {
+        eprintln!();
+    }
+    Ok(out)
 }
 
 fn verify(bytes: &[u8], sig: &[u8]) -> Result<Value> {
@@ -109,7 +131,7 @@ fn catalog(db: &Path, update: bool) -> Result<Value> {
     }
     let bytes = fs::read(cache)?;
     if bytes.len() <= 384 {
-        return Err("Catálogo incompleto. Use pkg update".into());
+        return Err("Catálogo incompleto. Use kodaq update".into());
     }
     verify(&bytes[384..], &bytes[..384])
 }
@@ -121,7 +143,7 @@ fn resolve(
     out: &mut Vec<String>,
 ) -> Result<()> {
     if !valid(name) || !index["packages"][name].is_object() {
-        return Err(format!("Pacote desconhecido: {name}. Consulte pkg list").into());
+        return Err(format!("Pacote desconhecido: {name}. Consulte kodaq list").into());
     }
     if out.iter().any(|x| x == name) {
         return Ok(());
@@ -300,6 +322,7 @@ fn install_one(pfx: &Path, db: &Path, index: &Value, name: &str) -> Result<()> {
     }
 
     let bytes = fetch(&format!("download/{tag}/{name}-arm64.zip"))?;
+    println!("Extraindo {name}...");
     let stage = db.join(format!(".stage-{name}"));
     let files = match stage_extract(&bytes, &stage, hash) {
         Ok(f) => f,
@@ -374,7 +397,7 @@ fn run() -> Result<()> {
     let mut args = env::args().skip(1);
     let op = args.next().unwrap_or_default();
     if op == "fetch" {
-        let url = args.next().ok_or("Use pkg fetch URL_HTTPS arquivo")?;
+        let url = args.next().ok_or("Use kodaq fetch URL_HTTPS arquivo")?;
         let name = args.next().ok_or("Informe o arquivo de destino")?;
         if !url.starts_with("https://") {
             return Err("Use HTTPS".into());
@@ -391,8 +414,8 @@ fn run() -> Result<()> {
     ) {
         println!(
             "Kodaq Packages • ARM64\n\
-             pkg update | list [--installed] | search NOME | show PACOTE\n\
-             pkg install PACOTE... | uninstall PACOTE... | upgrade"
+             kodaq update | list [--installed] | search NOME | show PACOTE\n\
+             kodaq install PACOTE... | uninstall PACOTE... | upgrade"
         );
         return Ok(());
     }
@@ -414,7 +437,7 @@ fn run() -> Result<()> {
         let force = rest.iter().any(|a| a == "--force");
         let pkgs: Vec<&str> = rest.iter().filter(|a| *a != "--force").map(String::as_str).collect();
         if pkgs.is_empty() {
-            return Err("Use pkg uninstall PACOTE".into());
+            return Err("Use kodaq uninstall PACOTE".into());
         }
         for name in pkgs {
             remove_one(&pfx, &db, name, force)?;
@@ -432,7 +455,7 @@ fn run() -> Result<()> {
                 resolve(&index, name, &mut stack, &mut targets)?;
             }
             if targets.is_empty() {
-                return Err("Use pkg install PACOTE".into());
+                return Err("Use kodaq install PACOTE".into());
             }
         }
         "upgrade" => {
@@ -462,6 +485,7 @@ fn run() -> Result<()> {
             return Ok(());
         }
     }
+    println!("Pacotes: {}", targets.join(" "));
     for name in targets {
         install_one(&pfx, &db, &index, &name)?;
     }
@@ -470,7 +494,7 @@ fn run() -> Result<()> {
 
 fn main() {
     if let Err(error) = run() {
-        eprintln!("pkg: {error}");
+        eprintln!("kodaq: {error}");
         std::process::exit(1);
     }
 }

@@ -14,6 +14,8 @@ pkg upgrade
 
 A instalação de libpng inclui zlib. Outras receitas disponíveis são LZ4 e Zstandard. O comando apt no Kodaq é um atalho para esse cliente, sem compatibilidade com repositórios Debian. O cliente não roda scripts de instalação. O interpretador Lua é um executável separado entregue no APK.
 
+No terminal do Kodaq, `kodaq install python lua` instala os interpretadores. `pkg` e `apt` são atalhos.
+
 ## Arquivos
 
 - recipes/arm64.json especifica origem, padrão de versão, arquivos, licenças e dependências em ordem de construção.

@@ -42,10 +42,10 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p out stage/bin
-          cp kpm/target/aarch64-linux-android/release/kpm stage/bin/pkg
-          chmod 0755 stage/bin/pkg
-          printf 'pkg←./bin/apt\npkg←./bin/kodaq\n' > stage/SYMLINKS.txt
-          (cd stage && zip -r9 ../out/bootstrap-aarch64.zip bin/pkg SYMLINKS.txt)
+          cp kpm/target/aarch64-linux-android/release/kpm stage/bin/kodaq
+          chmod 0755 stage/bin/kodaq
+          printf 'kodaq←./bin/pkg\nkodaq←./bin/apt\n' > stage/SYMLINKS.txt
+          (cd stage && zip -r9 ../out/bootstrap-aarch64.zip bin/kodaq SYMLINKS.txt)
           (cd out && sha256sum bootstrap-aarch64.zip > bootstrap-aarch64.zip.sha256)
 
       - uses: actions/upload-artifact@v4
