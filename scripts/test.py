@@ -27,7 +27,7 @@ specs={n:r for n,r in recipes.load().items() if 'test' in r and n in index['pack
 for name,s in specs.items():
     (cases/(name+'.sh')).write_text(env+f'exec {PREFIX}/bin/bash /tests/{name}.body\n')
     (cases/(name+'.body')).write_text('set -e\nd="$TMPDIR/t-'+name+'"; rm -rf "$d"; mkdir -p "$d"; cd "$d"\n'+s['test'])
-    all_.append(f'if {PREFIX}/bin/bash /tests/{name}.sh; then echo "OK {name}"; else echo "::error::teste falhou: {name}"; fail=1; fi')
+    all_.append(f'if {PREFIX}/bin/bash /tests/{name}.sh; then echo "OK {name}"; else echo "::error::test failed: {name}"; fail=1; fi')
 (cases/'all.sh').write_text('\n'.join(all_+['exit $fail'])+'\n')
 (usr/'tmp').mkdir(exist_ok=True)
 subprocess.run(['sudo','chown','-R','1000:1000',str(usr)],check=True)
@@ -55,6 +55,6 @@ run=subprocess.Popen(['docker','run','--rm','--user','1000:1000','-w',f'{PREFIX}
 failed=[]
 for line in run.stdout:
     if '/linkerconfig/ld.config.txt' in line or 'getcwd: cannot access' in line:continue
-    if 'teste falhou: ' in line:failed.append(line.split('teste falhou: ')[1].strip())
+    if 'test failed: ' in line:failed.append(line.split('test failed: ')[1].strip())
     print(line,end='',flush=True)
-if run.wait():sys.exit('Falharam: '+(' '.join(failed) or 'o contêiner não rodou'))
+if run.wait():sys.exit('Failed: '+(' '.join(failed) or 'the container did not run'))

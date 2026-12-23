@@ -1,60 +1,33 @@
 # Kodaq Packages
 
-Bibliotecas estáticas ARM64 para o editor Android Kodaq. Os pacotes incluem cabeçalhos, arquivos .a e licenças. O formato é próprio do Kodaq. O prefixo vem de filesDir do aplicativo dev.kodaq.
+ARM64 packages for the Kodaq Android app, built and tested by GitHub Actions.
 
-## Uso no terminal Kodaq
+## Use
 
-~~~sh
-pkg update
-pkg list
-pkg install libpng lua
-pkg installed
-pkg upgrade
-~~~
+```
+kodaq update                 # refresh the signed catalog
+kodaq list [--installed]
+kodaq search NAME
+kodaq install python lua
+kodaq upgrade
+kodaq uninstall lua
+```
 
-A instalação de libpng inclui zlib. Outras receitas disponíveis são LZ4 e Zstandard. O comando apt no Kodaq é um atalho para esse cliente, sem compatibilidade com repositórios Debian. O cliente não roda scripts de instalação. O interpretador Lua é um executável separado entregue no APK.
+You can also browse and install packages from the libraries screen inside the app.
 
-No terminal do Kodaq, `kodaq install python lua` instala os interpretadores. `pkg` e `apt` são atalhos.
+## Repository layout
 
-Para portar um projeto CMake ou configure: `python3 scripts/port.py dono/repo`, depois commit e push.
+- `pacotes/NAME.yml`: one recipe per package (source, version, build dependencies, test).
+- `scripts/versions.py`: finds new versions; only changed packages are rebuilt.
+- `scripts/build.py`: builds one package.
+- `scripts/merge.py`: merges results into the catalog, with descriptions and logos.
+- `scripts/test.py`: runs each recipe test on an AOSP ARM64 system.
+- `kpm/`: the `kodaq` client.
 
-## Pacotes prontos (clang, cmake, make, ninja, git, Node.js, ffmpeg)
+To add a package, create a new recipe and push.
 
-~~~sh
-pkg update
-pkg install kodaq-cli    # só na primeira vez, depois reabra o app
-pkg install clang make cmake ninja pkg-config git nodejs-lts npm
-~~~
+## Security
 
-Cada biblioteca tem seu arquivo em pacotes/NOME.yml e seu próprio job no GitHub Actions. Se um falhar, os outros continuam e o índice mantém a versão anterior do que falhou. Para adicionar um pacote, crie um novo .yml (needs = o que precisa ser compilado antes).
+The catalog and the app bootstrap are signed with RSA; clients verify them with `catalog.der`. Downloads are checked against SHA-256.
 
-## Arquivos
-
-- pacotes/*.yml descreve origem, versão, dependências e teste de cada pacote.
-- scripts/versions.py resolve tags estáveis para commits e calcula uma impressão digital. A compilação é pulada se a última publicação já contém essa impressão.
-- scripts/build.py baixa os fontes por commit, compila para AArch64 e monta os ZIPs e index.json.
-- .github/workflows/libraries.yml contém a definição do GitHub Actions. O agendamento diário é às 06h UTC, com execução manual adicional. A execução requer o segredo KODAQ_INDEX_RSA. A chave pública correspondente está em catalog.der no formato SPKI.
-- O build usa o NDK no runner Ubuntu com API 26. A execução local em ARM64 usa clang e llvm-ar. Com Python 3, GitHub CLI autenticado e curl, execute os comandos abaixo.
-
-~~~sh
-python3 scripts/versions.py
-python3 scripts/build.py zlib
-~~~
-
-## Publicação
-
-O job de compilação tem leitura do repositório. Outro job recebe os artefatos, assina o índice com RSA e SHA-256 e publica no GitHub Releases. Cada entrada contém o commit de origem, a versão, as dependências e o SHA-256 do ZIP. Alterações upstream são compiladas automaticamente por tag. A assinatura atesta a origem do catálogo, sem auditoria de cada nova versão upstream. O aplicativo só instala atualizações solicitadas no terminal.
-
-Os pacotes são distribuídos com as respectivas licenças em share/licenses. Não publique arquivos de chave privada neste repositório.
-
-## Executar código pelo terminal do editor
-
-O arquivo de exemplo é opcional. Escolha uma pasta local vazia e confira o conteúdo antes de executar.
-
-~~~sh
-kodaq-get https://raw.githubusercontent.com/taxddrop-bit/kodaq-packages/main/examples/ola.lua ola.lua
-cat ola.lua
-lua ola.lua Kodaq
-~~~
-
-O comando de download exige HTTPS e recusa sobrescrever um arquivo existente. O cliente de pacotes valida o índice assinado. Downloads manuais de outras URLs não têm essa assinatura.
+Known limits: prebuilt packages are imported from the Termux repository over HTTPS without checking its GPG signature, and source tarballs are not pinned by checksum. `pip` in the app also searches `pypi.flet.dev` for Android wheels.

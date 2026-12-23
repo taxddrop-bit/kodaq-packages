@@ -1,12 +1,12 @@
-name: Pacotes Kodaq ARM64
-run-name: "Pacotes ARM64 · ${{ github.event_name == 'schedule' && 'busca de versões novas' || (github.event_name == 'workflow_dispatch' && 'execução manual' || 'atualização das receitas') }}"
+name: Kodaq Packages ARM64
+run-name: "Packages ARM64 · ${{ github.event_name == 'schedule' && 'checking for new versions' || (github.event_name == 'workflow_dispatch' && 'manual run' || 'recipe update') }}"
 on:
   schedule:
     - cron: '0 6 * * *'
   workflow_dispatch:
     inputs:
       forcar:
-        description: Recompilar todos os pacotes
+        description: Rebuild every package
         type: boolean
         default: false
   push:
@@ -19,7 +19,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   plan:
-    name: Procurar versões novas
+    name: Check for new versions
     permissions:
       contents: write
     runs-on: ubuntu-latest
@@ -47,9 +47,9 @@ jobs:
   build:
     needs: plan
     if: needs.plan.outputs.build == 'yes' && needs.plan.outputs.matrix != '[]'
-    name: Compilar ${{ matrix.pacote }}
+    name: Build ${{ matrix.pacote }}
     permissions:
-      contents: write
+      contents: read
     runs-on: ubuntu-latest
     timeout-minutes: 45
     strategy:
@@ -72,17 +72,38 @@ jobs:
           name: plan
           path: work
       - run: python3 scripts/build.py "${{ matrix.pacote }}"
-      - name: Guardar o resultado
+      - name: Name the result by its cache key
         env:
-          GH_TOKEN: ${{ github.token }}
-          PACOTE: ${{ matrix.pacote }}
+          PACKAGE: ${{ matrix.pacote }}
         run: |
-          key=$(python3 -c 'import json,os;print(json.load(open("work/plan.json"))["keys"][os.environ["PACOTE"]])')
-          tar -cf "$PACOTE-$key.tar" -C out .
-          gh release upload builds "$PACOTE-$key.tar" --clobber -R "$GITHUB_REPOSITORY"
-  merge:
-    name: Juntar pacotes
+          key=$(python3 -c 'import json,os;print(json.load(open("work/plan.json"))["keys"][os.environ["PACKAGE"]])')
+          tar -cf "$PACKAGE-$key.tar" -C out .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: built-${{ matrix.pacote }}
+          path: ${{ matrix.pacote }}-*.tar
+          if-no-files-found: error
+  store:
+    name: Store build results
     needs: [plan, build]
+    if: ${{ !cancelled() && needs.plan.outputs.build == 'yes' && needs.plan.outputs.matrix != '[]' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: built-*
+          path: built
+          merge-multiple: true
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          shopt -s nullglob
+          for f in built/*.tar; do gh release upload builds "$f" --clobber -R "$GITHUB_REPOSITORY"; done
+  merge:
+    name: Merge packages
+    needs: [plan, build, store]
     if: ${{ !cancelled() && needs.plan.outputs.build == 'yes' }}
     runs-on: ubuntu-latest
     steps:
@@ -104,7 +125,7 @@ jobs:
           name: sdk
           path: out/
   test:
-    name: Testar no Android ARM64
+    name: Test on Android ARM64
     needs: merge
     if: ${{ !cancelled() && needs.merge.result == 'success' }}
     runs-on: ubuntu-24.04-arm
@@ -120,7 +141,7 @@ jobs:
       - run: python3 -c 'import yaml' || sudo apt-get install -y python3-yaml
       - run: python3 scripts/test.py
   publish:
-    name: Publicar
+    name: Publish
     needs: [merge, test]
     if: ${{ !cancelled() && needs.test.result == 'success' }}
     runs-on: ubuntu-latest
@@ -131,7 +152,7 @@ jobs:
         with:
           name: sdk
           path: out
-      - name: Assinar o índice e publicar
+      - name: Sign the index and publish
         env:
           GH_TOKEN: ${{ github.token }}
           SIGNING_KEY: ${{ secrets.KODAQ_INDEX_RSA }}

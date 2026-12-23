@@ -22,7 +22,7 @@ for name,r in specs.items():
             plan[name]=dict(tag=t['name'],commit=sha)
             if 'url' in r:plan[name]['url']=r['url'].format(tag=t['name'],v=t['name'].split('-')[-1].lstrip('v'))
             break
-    if name not in plan:raise RuntimeError('Sem tag estável para '+name)
+    if name not in plan:raise RuntimeError('No stable tag for '+name)
 ready=prebuilt.plan()
 def closure(name,deps,seen):
     if name not in seen:
@@ -52,10 +52,10 @@ if os.getenv('GITHUB_OUTPUT'):
     build='no' if last and fingerprint in last['body'] and os.getenv('FORCAR')!='true' else 'yes'
     # "builds" guarda o resultado de cada pacote, mesmo quando os testes falham.
     if subprocess.run(['gh','release','view','builds','-R',repo],capture_output=True).returncode:
-        subprocess.run(['gh','release','create','builds','-R',repo,'--prerelease','--title','Builds guardados','--notes','Cache por pacote; não é uma publicação.'],check=True)
+        subprocess.run(['gh','release','create','builds','-R',repo,'--prerelease','--title','Stored builds','--notes','Per-package cache; not a release.'],check=True)
     have=set(subprocess.check_output(['gh','release','view','builds','-R',repo,'--json','assets','--jq','.assets[].name'],text=True).split())
     missing=[n for n,k in keys.items() if os.getenv('FORCAR')=='true' or f'{n}-{k}.tar' not in have]
-    print('Precisam de build:',missing or 'nenhum')
+    print('Need a build:',missing or 'none')
     with open(os.environ['GITHUB_OUTPUT'],'a') as out:
         print('build='+build,file=out)
         print('matrix='+json.dumps(missing),file=out)

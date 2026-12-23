@@ -1,5 +1,5 @@
 name: Bootstrap ARM64
-run-name: "Bootstrap ARM64 · shell inicial do app"
+run-name: "Bootstrap ARM64 · app starter shell"
 
 on:
   workflow_dispatch:
@@ -32,7 +32,7 @@ jobs:
         with:
           targets: aarch64-linux-android
 
-      - name: Testar e compilar kpm (pkg) para ARM64
+      - name: Test and build the kodaq client for ARM64
         run: |
           set -euo pipefail
           cargo test --manifest-path kpm/Cargo.toml --locked
@@ -44,7 +44,7 @@ jobs:
           cargo build --manifest-path kpm/Cargo.toml --release --locked --target aarch64-linux-android
           file kpm/target/aarch64-linux-android/release/kpm | grep -q "ARM aarch64"
 
-      - name: Empacotar bootstrap-aarch64.zip
+      - name: Package bootstrap-aarch64.zip
         run: |
           set -euo pipefail
           mkdir -p out stage/bin
@@ -52,7 +52,7 @@ jobs:
           chmod 0755 stage/bin/kodaq
           python3 -c 'import yaml' || pip install pyyaml
           python3 scripts/ports.py bootstrap stage
-          printf 'kodaq←./bin/pkg\nkodaq←./bin/apt\n' > stage/SYMLINKS.txt
+          printf 'kodaq←./bin/apt\n' > stage/SYMLINKS.txt
           (cd stage && zip -r9 ../out/bootstrap-aarch64.zip bin/kodaq bin/bash etc/bash.bashrc SYMLINKS.txt)
           (cd out && sha256sum bootstrap-aarch64.zip > bootstrap-aarch64.zip.sha256)
 
@@ -73,17 +73,21 @@ jobs:
           name: bootstrap
           path: out
 
-      - name: Publicar release bootstrap-latest
+      - name: Sign and publish bootstrap-latest
         env:
           GH_TOKEN: ${{ github.token }}
+          SIGNING_KEY: ${{ secrets.KODAQ_INDEX_RSA }}
         run: |
           set -euo pipefail
+          test -n "$SIGNING_KEY"
+          openssl dgst -sha256 -sign <(printf '%s\n' "$SIGNING_KEY") -out out/bootstrap-aarch64.zip.sig out/bootstrap-aarch64.zip
+          unset SIGNING_KEY
           TAG="bootstrap-latest"
           if gh release view "$TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            gh release upload "$TAG" -R "$GITHUB_REPOSITORY" out/bootstrap-aarch64.zip out/bootstrap-aarch64.zip.sha256 --clobber
+            gh release upload "$TAG" -R "$GITHUB_REPOSITORY" out/bootstrap-aarch64.zip out/bootstrap-aarch64.zip.sha256  out/bootstrap-aarch64.zip.sig --clobber
           else
             gh release create "$TAG" -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
-              out/bootstrap-aarch64.zip out/bootstrap-aarch64.zip.sha256 \
+              out/bootstrap-aarch64.zip out/bootstrap-aarch64.zip.sha256 out/bootstrap-aarch64.zip.sig \
               --title "Kodaq Bootstrap ARM64" \
-              --notes "Bootstrap mínimo com o gerenciador pkg (ARM64) compilado com NDK."
+              --notes "Minimal signed ARM64 bootstrap with the kodaq package manager, built with the NDK."
           fi

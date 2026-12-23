@@ -23,8 +23,8 @@ if failed and subprocess.run(['gh','release','download','-p','index.json','-D',s
         if name in packages:continue
         file=p.get('file') or name+'-arm64.zip'
         subprocess.run(['gh','release','download',old['tag'],'-p',file,'-D',str(out),'--clobber'],check=True)
-        packages[name]=p;versions[name]=f"{name} {p['version']} (anterior)"
-for n in failed:print('::warning::falhou:',n)
+        packages[name]=p;versions[name]=f"{name} {p['version']} (previous)"
+for n in failed:print('::warning::failed:',n)
 tag='arm64-'+os.environ['GITHUB_RUN_ID']+'-'+os.environ['GITHUB_RUN_ATTEMPT']
 # Logo oficial da própria ferramenta (devicon), convertido para PNG. Sem logo oficial, o app mostra a letra.
 ICONS={'python':'python','nodejs-lts':'nodejs','npm':'npm','rust':'rust','rust-std-aarch64-linux-android':'rust','golang':'go',
@@ -55,8 +55,8 @@ for name,p in packages.items():
         if not r.returncode:text=json.loads(r.stdout).get('description') or text
         home='https://github.com/'+repo
     p['logo']=logo(name,tag)
-if not done:raise SystemExit('Nenhum pacote compilou')
+if not done:raise SystemExit('No package was built')
 # Sem impressão digital se algo falhou, para o próximo agendamento tentar de novo.
-mark='falharam: '+' '.join(failed) if failed else plan['fingerprint']
+mark='failed: '+' '.join(failed) if failed else plan['fingerprint']
 (out/'index.json').write_text(json.dumps(dict(schema=1,abi='arm64-v8a',tag=tag,fingerprint=plan['fingerprint'],packages=packages),sort_keys=True,indent=2)+'\n')
 (out/'versions.txt').write_text('\n'.join(sorted(versions.values()))+'\n\n'+mark+'\n')
