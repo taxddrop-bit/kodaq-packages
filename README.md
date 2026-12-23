@@ -34,7 +34,7 @@ Cada biblioteca tem seu arquivo em pacotes/NOME.yml e seu próprio job no GitHub
 - scripts/versions.py resolve tags estáveis para commits e calcula uma impressão digital. A compilação é pulada se a última publicação já contém essa impressão.
 - scripts/build.py baixa os fontes por commit, compila para AArch64 e monta os ZIPs e index.json.
 - .github/workflows/libraries.yml contém a definição do GitHub Actions. O agendamento diário é às 06h UTC, com execução manual adicional. A execução requer o segredo KODAQ_INDEX_RSA. A chave pública correspondente está em catalog.der no formato SPKI.
-- O build usa o NDK no runner Ubuntu com API 26. A execução local no Termux ARM64 usa clang e llvm-ar. Com Python 3, GitHub CLI autenticado e curl, execute os comandos abaixo.
+- O build usa o NDK no runner Ubuntu com API 26. A execução local em ARM64 usa clang e llvm-ar. Com Python 3, GitHub CLI autenticado e curl, execute os comandos abaixo.
 
 ~~~sh
 python3 scripts/versions.py

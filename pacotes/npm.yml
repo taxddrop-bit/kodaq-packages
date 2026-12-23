@@ -1,6 +1,6 @@
 name: "npm"
 prebuilt: "npm"
-deps: ["dash", "coreutils"]
+deps: ["dash", "coreutils", "kodaq-exec"]
 test: |
   npm --version
   npm init -y >/dev/null && test -f package.json

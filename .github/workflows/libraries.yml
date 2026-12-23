@@ -11,7 +11,7 @@ on:
         default: false
   push:
     branches: [main]
-    paths: ['pacotes/**', 'scripts/**', 'kpm/**', 'bootstrap/**', '.github/workflows/libraries.yml']
+    paths: ['pacotes/**', 'scripts/**', 'kpm/**', 'bootstrap/**', 'exec/**', '.github/workflows/libraries.yml']
 permissions:
   contents: read
 concurrency:

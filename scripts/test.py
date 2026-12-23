@@ -1,4 +1,4 @@
-"""Instala os ZIPs publicáveis e roda o teste de cada pacotes/*.yml num Android ARM64 (termux-docker)."""
+"""Instala os ZIPs publicáveis e roda o teste de cada pacotes/*.yml num Android ARM64 (sistema AOSP)."""
 import json,os,shutil,subprocess,sys,zipfile
 from pathlib import Path
 import recipes
@@ -31,5 +31,6 @@ for name,s in specs.items():
 (cases/'all.sh').write_text('\n'.join(all_+['exit $fail'])+'\n')
 (usr/'tmp').mkdir(exist_ok=True)
 subprocess.run(['sudo','chown','-R','1000:1000',str(usr)],check=True)
-subprocess.run(['docker','run','--rm','--privileged','-v',f'{usr}:{PREFIX}','-v',f'{cases}:/tests',
-    'termux/termux-docker:aarch64',f'{PREFIX}/bin/bash','/tests/all.sh'],check=True)
+subprocess.run(['bash','scripts/android-rootfs.sh'],check=True)
+subprocess.run(['docker','run','--rm','--user','1000:1000','-w',f'{PREFIX}/tmp','-v',f'{usr}:{PREFIX}','-v',f'{cases}:/tests',
+    'kodaq-android',f'{PREFIX}/bin/bash','/tests/all.sh'],check=True)

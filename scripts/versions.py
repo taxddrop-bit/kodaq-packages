@@ -7,7 +7,7 @@ def api(path):
 specs=recipes.load()
 plan={}
 for name,r in specs.items():
-    if 'prebuilt' in r or r.get('builder')=='cli':continue
+    if 'prebuilt' in r or r.get('builder') in ('cli','exec'):continue
     if 'version' in r:
         plan[name]=dict(tag=r['version'],commit='',url=r.get('url','').format(v=r['version']))
         continue
@@ -36,6 +36,8 @@ def key(name,r):
     elif r.get('builder')=='cli':
         files=[*sorted(Path('kpm').glob('Cargo.*')),*sorted(Path('kpm/src').glob('*.rs')),Path('catalog.der'),Path('bootstrap/bash.bashrc')]
         data+=[hashlib.sha256(f.read_bytes()).hexdigest() for f in files]
+    elif r.get('builder')=='exec':
+        data+=[Path('exec/kodaq-exec.c').read_text()]
     else:
         data+=[(n,plan.get(n)) for n in sorted(closure(name,lambda n:specs[n].get('needs',[]),set()))]
     return hashlib.sha256(json.dumps(data,sort_keys=True).encode()).hexdigest()[:16]

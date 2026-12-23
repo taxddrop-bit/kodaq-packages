@@ -13,7 +13,7 @@ def need(n):
     needed.add(n)
     for d in specs[n].get('needs',[]):need(d)
 need(target)
-recipes={n:r for n,r in specs.items() if n in needed and 'prebuilt' not in r and r.get('builder')!='cli'}
+recipes={n:r for n,r in specs.items() if n in needed and 'prebuilt' not in r and r.get('builder') not in ('cli','exec')}
 plan=json.loads((work/'plan.json').read_text())
 ndk=os.getenv('ANDROID_NDK_LATEST_HOME') or os.getenv('ANDROID_NDK_HOME')
 if ndk:
@@ -117,6 +117,10 @@ elif spec.get('builder')=='cli':
     shutil.copy('bootstrap/bash.bashrc',cli/'etc/bash.bashrc')
     cli_version=re.search(r'version = "([^"]+)"',Path('kpm/Cargo.toml').read_text()).group(1)
     publish('kodaq-cli',dict(repo='taxddrop-bit/kodaq-packages'),dict(tag=cli_version,commit=os.getenv('GITHUB_SHA','local')),cli)
+elif spec.get('builder')=='exec':
+    stage=work/'kodaq-exec';shutil.rmtree(stage,ignore_errors=True);(stage/'lib').mkdir(parents=True)
+    subprocess.run([cc,'-shared','-fPIC','-O2','-Wall','-Werror','exec/kodaq-exec.c','-o',stage/'lib/libkodaq-exec.so'],check=True)
+    publish('kodaq-exec',dict(repo='taxddrop-bit/kodaq-packages'),dict(tag='1.0',commit=os.getenv('GITHUB_SHA','local')),stage)
 # Cada job entrega só o que foi pedido.
 if 'prebuilt' not in spec:
     index['packages']={target:index['packages'][target]}

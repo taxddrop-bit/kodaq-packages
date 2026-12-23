@@ -1,4 +1,4 @@
 name: "kodaq-exec"
-prebuilt: "termux-exec"
+builder: "exec"
 test: |
-  test -f $PREFIX/lib/libkodaq-exec.so
+  printf '#!/bin/bash\necho ok\n' > s && chmod +x s && ./s | grep -qx ok

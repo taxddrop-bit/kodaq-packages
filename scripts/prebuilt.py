@@ -8,7 +8,7 @@ import recipes
 MIRROR='https://packages.termux.dev/apt/termux-main'
 OLD=b'/data/data/com.termux';NEW=b'/data/data/dev.kodaq/'
 assert len(OLD)==len(NEW)
-LOCAL={'python','bash'}  # fornecidos pelo próprio Kodaq
+LOCAL={'kodaq-exec','python','bash'}  # fornecidos pelo próprio Kodaq
 
 def public(name):
     """Nome do pacote como o Kodaq publica."""
@@ -68,14 +68,8 @@ def build(name,info,work):
         elif f.is_file():
             if str(rel).startswith(('share/man/','share/doc/','share/info/')):continue
             if str(rel)=='etc/bash.bashrc':continue  # pertence ao kodaq-cli
-            # O carregador não precisa dos testes nem dos cabeçalhos.
-            if name=='kodaq-exec' and str(rel).startswith(('include/','libexec/')):continue
             dest=stage/out_rel;dest.parent.mkdir(parents=True,exist_ok=True)
             dest.write_bytes(relocate(f.read_bytes()))
             os.chmod(dest,0o755 if f.stat().st_mode&0o111 else 0o644)
-    if name=='kodaq-exec' and not (stage/'lib/libkodaq-exec.so').exists():
-        # No .deb original este arquivo é criado pelo script de instalação.
-        src=next(p for p in [stage/'lib/libkodaq-exec-direct-ld-preload.so',stage/'lib/libkodaq-exec-ld-preload.so'] if p.exists())
-        shutil.copy(src,stage/'lib/libkodaq-exec.so')
     if links:(stage/'SYMLINKS.txt').write_text('\n'.join(links)+'\n',encoding='utf-8')
     return stage
